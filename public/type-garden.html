@@ -517,6 +517,7 @@ class Garden {
     this.uid = this.letters.reduce((m, l) => Math.max(m, l.id + 1), this.uid);
     if (typeof d.pal === 'number' && this.PAL[d.pal]) this.setS({ palette: d.pal });
     this.layout(true);
+    this.replayUI();
     this.toast('Garden restored');
   }
 
@@ -831,9 +832,9 @@ class Garden {
       last.dead = now;
       const pv = A[A.length - 2];
       if (pv && pv.ch !== ' ') { pv.cut = null; pv.endEls = null; pv.tb = now; }
-      this.layout(); return;
+      this.layout(); this.replayUI(); return;
     }
-    if (e.key === 'Enter') { e.preventDefault(); this.mark(); this.letters = []; this.layout(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); this.mark(); this.letters = []; this.layout(); this.replayUI(); return; }
     if (e.key.length !== 1) return;
     e.preventDefault(); this.mark();
     this.add(e.key, now);

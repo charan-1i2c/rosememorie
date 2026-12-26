@@ -42,9 +42,11 @@ Combining creative coding, interactive typography, and generative botanical art,
 
 ### ⌨️ 5. Live Typing Replay
 - Press **Replay** and watch your words grow again character by character, through the garden's own bloom.
+- Press **Ctrl + Enter** (⌘ + Enter on Mac) to start or stop a replay from the keyboard, or **Esc** to stop one mid-bloom.
 - Pick **Slow**, **Normal**, or **Fast** pacing; commas and periods pause the way a person would.
 - Start typing, or press Backspace or Enter, to stop the replay and keep your full text.
 - **Copy link** shares a URL that replays your words when it opens; **Live HTML** downloads a standalone page that replays itself.
+- On an empty garden, **Replay**, **Copy link**, and **Live HTML** fall back to the words from your last **Save**d garden.
 
 ### 🎵 6. Ambient Music
 - Integrated music player with a 16-track playlist.
@@ -124,7 +126,7 @@ pnpm start       # serve the production build
 5. Pause typing to see the subtle idle animation.
 6. Move your cursor near the botanical elements to explore their response.
 7. Experiment with the available color palettes and controls.
-8. Press **Replay** to watch your words bloom again; choose **Slow**, **Normal**, or **Fast**, and type at any moment to take over.
+8. Press **Replay** (or **Ctrl/⌘ + Enter**) to watch your words bloom again; choose **Slow**, **Normal**, or **Fast**, and type or press **Esc** at any moment to take over.
 9. Use **Copy link** for a URL that replays your text, or **Live HTML** for a standalone copy that replays itself when opened.
 10. Open **Poster** mode to animate and export a square poster.
 11. Use **Freeze**, **Save**, and **Restore** to hold a frame or keep a garden for later.
