@@ -6,7 +6,7 @@
 <title>rosemorie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&family=Noto+Serif+Devanagari:wght@700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
 a{color:#fff} a:hover{color:#FFB4A8}
@@ -18,33 +18,49 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 [data-tg="modes"] button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer}
 [data-tg="bar"]{position:absolute;left:calc(24px + env(safe-area-inset-left));right:calc(24px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.04em;opacity:.6}
 [data-tg="hints"]{display:flex;gap:20px;flex-wrap:wrap}
-[data-tg="ctrls"]{display:flex;gap:8px;align-items:center}
+[data-tg="ctrls"]{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 [data-tg="pal"]{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid #3A3A3A;border-radius:999px}
 [data-tg="sw"]{width:22px;height:22px;padding:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 [data-tg="sw"]:hover{transform:scale(1.15)!important}
 [data-tg="dot"]{width:10px;height:10px;border-radius:999px}
-[data-tg="btn"]{background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}
+[data-tg="btn"]{background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
 [data-tg="btn"]:hover{border-color:#fff;color:#fff}
+[data-tg="btn"][aria-pressed="true"]{background:#EDEDED;border-color:#EDEDED;color:#000}
+[data-tg="btn"][aria-pressed="true"]:hover{background:#fff;border-color:#fff;color:#000}
+[data-tg="seg"]{display:flex;align-items:stretch;border:1px solid #3A3A3A;border-radius:999px;overflow:hidden;flex:none}
+[data-tg="seg"] button{border:0;border-radius:0;background:transparent;color:#BDBDBD;font:inherit;font-size:12px;letter-spacing:inherit;padding:8px 10px;cursor:pointer;white-space:nowrap}
+[data-tg="seg"] button:hover{color:#fff}
+[data-tg="seg"] button.on{background:#fff;color:#000}
+[data-tg="seg"] button.on:hover{color:#000}
 [data-tg="coarse"]{display:none}
+#bars{position:absolute;left:0;right:0;bottom:0;display:none;pointer-events:none}
 @media (pointer:coarse){[data-tg="fine"]{display:none}[data-tg="coarse"]{display:inline}}
 [data-tg="poster"]{position:absolute;inset:0;display:none;grid-template-columns:minmax(280px,340px) minmax(0,1fr);background:#000;cursor:default;color:#EDEDED;font-size:12px;letter-spacing:.03em}
 [data-tg="panel"]{border-right:1px solid #1E1E1E;overflow-y:auto;overflow-x:hidden;padding:24px 22px 32px;display:flex;flex-direction:column;gap:26px;background:#0A0A0A}
 [data-tg="panel"] .col{display:flex;flex-direction:column;gap:10px}
 [data-tg="panel"] .lab{color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
 [data-tg="panel"] .serif{font-family:'Playfair Display',Georgia,serif;font-weight:700}
-[data-tg="ptext"]{background:#000;border:1px solid #2A2A2A;border-radius:10px;color:#fff;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}
+[data-tg="ptext"]{display:block;width:100%;box-sizing:border-box;min-height:56px;line-height:1.35;resize:vertical;background:#000;border:1px solid #2A2A2A;border-radius:10px;color:#fff;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}
 [data-tg="ptext"]:focus{border-color:#fff}
 .pbtn{background:transparent;border:1px solid #2A2A2A;color:#EDEDED;font:inherit;padding:8px 12px;border-radius:999px;cursor:pointer}
 .pbtn:hover{border-color:#fff}
 .preset{text-align:left;border:1px solid #2A2A2A;color:#fff;font:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;background:transparent}
 .preset span:last-child{color:#8C8C8C;font-size:11px}
+[data-tg="panel"] .lrow{display:flex;align-items:center;gap:12px}
+[data-tg="panel"] .lrow input{flex:1;min-width:0;margin:0}
+[data-tg="panel"] .lout{color:#EDEDED;font-size:12px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+[data-tg="panel"] .lends{display:flex;justify-content:space-between;color:#6E6E6E;font-size:11px;margin-top:-6px}
+[data-tg="panel"] .note{color:#8C8C8C;font-size:11px;line-height:1.5}
+input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor:pointer}
+#pspd{width:100%}
+#pspd button{flex:1}
 .pal{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:transparent;border:1px solid #2A2A2A;color:#EDEDED;font:inherit;padding:6px 6px 8px;border-radius:12px;cursor:pointer;text-align:left}
 .pal:hover{border-color:#8C8C8C}
 .pal .chip{display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px}
 .pal .chip i{display:block;border-radius:50%}
 .pal .nm{padding:0 4px}
 [data-tg="stage"]{display:flex;align-items:center;justify-content:center;padding:56px 32px 32px;min-width:0}
-[data-tg="pcanvas"]{width:min(100%,calc(100vh - 96px));height:auto;aspect-ratio:1/1;display:block;border:1px solid #1E1E1E}
+[data-tg="pcanvas"]{width:min(100%,calc((100vh - 96px) * var(--par,1)));height:auto;aspect-ratio:var(--par,1);display:block;border:1px solid #1E1E1E}
 .vid{background:#fff;border:0;color:#000;font:inherit;font-weight:500;padding:12px 14px;border-radius:999px;cursor:pointer}
 .fr{background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:11px 14px;border-radius:999px;cursor:pointer}
 .fr:hover{border-color:#fff}
@@ -57,6 +73,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
   [data-tg="sw"]{--sw:clamp(13px,calc((100vw - 183px) / 10),22px);width:var(--sw)!important;height:var(--sw)!important}
   [data-tg="dot"]{width:calc(var(--sw) * .46)!important;height:calc(var(--sw) * .46)!important}
   [data-tg="btn"]{padding:7px 11px}
+  [data-tg="seg"] button{padding:7px 8px}
 }
 @media (max-width:720px){
   [data-tg="poster"]{flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -73,20 +90,20 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 #mp #mpn{max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px 0 6px;color:#8C8C8C;transition:color .3s}
 #mp.on #mpn{color:#EDEDED}
 #mp.off{display:none}
-@media (max-width:600px){#mp #mpn{max-width:calc(100vw - 190px)}}
+@media (max-width:600px){#mp{max-width:calc(100vw - 187px)}#mp #mpn{max-width:calc(100vw - 301px)}}
 /* Phase 3: Poster Freeze overlay + toast */
 [data-tg="fz"]{position:absolute;left:50%;transform:translateX(-50%) translateY(6px);bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid #2A2A2A;border-radius:999px;background:rgba(10,10,10,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;letter-spacing:.04em;color:#8C8C8C;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 [data-tg="fz"].on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 [data-tg="fz"] button{border:0;background:transparent;color:#EDEDED;font:inherit;letter-spacing:inherit;padding:4px 6px;border-radius:999px;cursor:pointer}
 [data-tg="fz"] button:hover{color:#fff;background:#1E1E1E}
-[data-tg="tst"]{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;padding:7px 16px;border:1px solid #2A2A2A;border-radius:999px;background:rgba(10,10,10,.78);font-size:12px;letter-spacing:.04em;color:#EDEDED;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+[data-tg="tst"]{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;max-width:min(520px,calc(100vw - 32px));box-sizing:border-box;padding:8px 16px;border:1px solid #2A2A2A;border-radius:18px;background:rgba(10,10,10,.86);font-size:12px;letter-spacing:.04em;line-height:1.45;text-align:center;color:#EDEDED;opacity:0;pointer-events:none;transition:opacity .3s}
 [data-tg="tst"].on{opacity:1}
 </style>
 </head>
 <body>
 <div data-tg="app" id="app">
   <canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-  <input id="inp" data-tg="input" aria-label="Type to grow a garden" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" style="position:fixed;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent;pointer-events:none">
+  <textarea id="inp" data-tg="input" aria-label="Type to grow a garden" rows="1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" style="position:fixed;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent;pointer-events:none;resize:none;overflow:hidden"></textarea>
 
   <div data-tg="modes" id="modes"></div>
 
@@ -97,20 +114,33 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
     <span id="mpn">♪ music</span>
   </div>
 
+  <div id="bars" aria-hidden="true"></div>
+
   <div data-tg="bar" id="bar">
     <div data-tg="hints">
       <span data-tg="fine">type to grow</span><span data-tg="coarse">tap to type</span>
       <span>space cuts</span>
       <span data-tg="fine">backspace withers</span><span data-tg="coarse">⌫ withers</span>
-      <span data-tg="fine">enter clears</span><span data-tg="coarse">return clears</span>
+      <span data-tg="fine">enter breaks line</span><span data-tg="coarse">return breaks line</span>
+      <span id="hscroll" style="display:none">scroll to read</span>
     </div>
     <div data-tg="ctrls">
       <div data-tg="pal" id="barpal"></div>
       <button data-tg="btn" id="bpng">PNG</button>
+      <button data-tg="btn" id="bpngf" style="display:none" title="Export the whole poem as one tall PNG">PNG full</button>
       <button data-tg="btn" id="bsvg">SVG</button>
+      <button data-tg="btn" id="bbloom" aria-pressed="true" title="Toggle the soft bloom ripple">Bloom</button>
       <button data-tg="btn" id="bfrz">Freeze</button>
       <button data-tg="btn" id="bsav">Save</button>
       <button data-tg="btn" id="brst">Restore</button>
+      <button data-tg="btn" id="brpl" aria-label="Replay typing live" aria-keyshortcuts="Control+Enter Meta+Enter" title="Replay typing live (Ctrl/⌘ + Enter)">Replay</button>
+      <div data-tg="seg" id="rspd" role="group" aria-label="Replay speed">
+        <button type="button" data-ms="130" aria-pressed="false">Slow</button>
+        <button type="button" data-ms="85" class="on" aria-pressed="true">Normal</button>
+        <button type="button" data-ms="45" aria-pressed="false">Fast</button>
+      </div>
+      <button data-tg="btn" id="blnk" aria-label="Copy link that replays this text">Copy link</button>
+      <button data-tg="btn" id="bhml" aria-label="Download standalone live replay HTML">Live HTML</button>
     </div>
   </div>
 
@@ -125,21 +155,43 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
       </div>
       <div class="col">
         <div class="lab">Words</div>
-        <input id="ptext" data-tg="ptext" spellcheck="false">
+        <textarea id="ptext" data-tg="ptext" rows="2" spellcheck="false" aria-label="Poster words"></textarea>
+        <div id="pnote" class="note" role="status"></div>
         <button class="pbtn" id="regrow" style="align-self:flex-start">Regrow garden</button>
+      </div>
+      <div class="col">
+        <div class="lab">Ratio</div>
+        <div id="pratio" role="group" aria-label="Poster ratio" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"></div>
+        <div class="note">Kept as your poster default.</div>
       </div>
       <div class="col">
         <div class="lab">Motion</div>
         <div id="presets" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
       </div>
       <div class="col">
+        <div class="lab">Loop length</div>
+        <div class="lrow">
+          <input id="ploop" data-tg="rng" type="range" min="20" max="120" step="1" value="30" aria-label="Loop length in seconds">
+          <output id="ploopv" class="lout" for="ploop">0:30</output>
+        </div>
+        <div class="lends"><span>20 s</span><span>2 min</span></div>
+        <div class="lab" style="margin-top:4px">Speed</div>
+        <div data-tg="seg" id="pspd" role="group" aria-label="Speed, passes of the motion per loop">
+          <button type="button" data-np="1" class="on" aria-pressed="true">1×</button>
+          <button type="button" data-np="2" aria-pressed="false">2×</button>
+          <button type="button" data-np="4" aria-pressed="false">4×</button>
+        </div>
+        <div id="ppace" class="note"></div>
+      </div>
+      <div class="col">
         <div class="lab">Palette</div>
         <div id="pgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
       </div>
       <div class="col" style="border-top:1px solid #1E1E1E;padding-top:20px">
-        <div class="lab">Export · 1080 × 1080 loop</div>
+        <div class="lab" id="xlab">Export · 1080 × 1080 loop</div>
         <button class="vid" id="xvid"></button>
         <button class="fr" id="xfr">PNG frames (.zip)</button>
+        <div class="note">Video records in real time, so a loop takes its own length to export.</div>
         <div id="status" style="color:#8C8C8C;min-height:16px"></div>
       </div>
     </div>
@@ -151,20 +203,130 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 (function () {
 'use strict';
 
+// ---------- Live typing replay: paces characters into the garden's own add() path ----------
+function* charStream(text) {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    for (const s of seg.segment(text)) yield s.segment;
+    return;
+  }
+  for (const ch of Array.from(text)) yield ch;
+}
+
+class StreamReplay {
+  constructor(o) {
+    this.speedMs = o.speedMs || 85;
+    this.getText = o.getText || (() => '');
+    this.clear = o.clear || (() => {});
+    this.onChar = o.onChar || (() => {});
+    this.onRestore = o.onRestore || (() => {});
+    this.onFinish = o.onFinish || (() => {});
+    this.onStateChange = o.onStateChange || (() => {});
+    this.useExternalLoop = !!o.useExternalLoop; // the garden's shared rAF loop calls advance(dt)
+    this.tick = this.tick.bind(this);
+    this.playing = false;
+    this.savedText = '';
+    this.reset();
+  }
+  reset() {
+    // the stream is a lazy grapheme generator over the single plain savedText string: no per-character array, no length cap
+    this.iter = null; this.total = 0; this.typed = 0; this.built = ''; this.lastCh = '';
+    this.nextDelay = 0; this.since = 0; this.done = false;
+    this.raf = 0; this.last = 0; this.startedAt = 0;
+  }
+  setSpeed(ms) { this.speedMs = Math.max(16, Number(ms) || 85); }
+  start(overrideText) {
+    if (overrideText != null) this.savedText = String(overrideText);
+    else if (!this.playing) this.savedText = String(this.getText() == null ? '' : this.getText());
+    if (!this.savedText) return false;
+    this.cancelLoop();
+    this.reset();
+    this.iter = charStream(this.savedText);
+    this.total = this.savedText.length; // upper bound only: used for the stalled-replay safety timeout
+    this.playing = true;
+    this.onStateChange({ playing: true });
+    this.clear();
+    this.last = this.startedAt = performance.now();
+    if (!this.useExternalLoop) this.raf = requestAnimationFrame(this.tick);
+    return true;
+  }
+  tick(now) {
+    if (!this.playing) return;
+    const dt = Math.min(100, now - this.last);
+    this.last = now;
+    this.advance(dt);
+    if (this.playing && !this.useExternalLoop) this.raf = requestAnimationFrame(this.tick);
+  }
+  advance(dt) {
+    if (!this.playing) return;
+    this.since += Math.max(0, Math.min(100, dt));
+    let budget = 2;
+    while (this.playing && budget-- > 0 && this.since >= this.nextDelay) {
+      this.since -= this.nextDelay;
+      this.printNext();
+      if (!this.playing) return;
+      this.nextDelay = this.delayFor(this.built, this.lastCh);
+    }
+    if (this.playing && performance.now() - this.startedAt > Math.max(8000, this.total * this.speedMs * 4)) this.finish();
+  }
+  printNext() {
+    if (!this.iter) { this.finish(); return; }
+    const nx = this.iter.next();
+    if (nx.done) { this.finish(); return; }
+    const ch = nx.value;
+    this.typed++; this.lastCh = ch;
+    this.built += ch;
+    this.onChar(ch, this.built, this.typed);
+    if (this.typed >= this.total) this.finish();
+  }
+  delayFor(built, ch) {
+    const s = this.speedMs, last = built.length ? built[built.length - 1] : '';
+    let d = s * (0.7 + Math.random() * 0.6);
+    if (ch === ',' || ch === ';' || ch === ':' || ch === '—' || ch === '–') d += s * 4.5;
+    if (ch === '.' || ch === '!' || ch === '?') d += s * 7;
+    if (last === ' ') d += s * 0.9;
+    return d;
+  }
+  finish() {
+    if (!this.playing) return;
+    this.playing = false; this.done = true; this.cancelLoop();
+    if (this.savedText && this.built !== this.savedText) {
+      this.built = this.savedText;
+      this.onRestore(this.savedText, { reason: 'finished' });
+    }
+    this.onStateChange({ playing: false, reason: 'finished' });
+    this.onFinish(this.savedText, { reason: 'finished' });
+  }
+  stop(opts) {
+    const restore = !!(opts && opts.restore);
+    const was = this.playing;
+    this.cancelLoop();
+    this.playing = false; this.done = true;
+    if (was) this.onStateChange({ playing: false, reason: 'stopped' });
+    if (restore && this.savedText) {
+      this.built = this.savedText;
+      this.onRestore(this.savedText, { reason: 'stopped' });
+    }
+  }
+  cancelLoop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+}
+
 class Garden {
   constructor() {
     this.props = { boil: true, recoil: 20, density: 1, showHint: true };
-    this.F = '"Playfair Display",Georgia,serif';
+    // Playfair carries the Latin type; Noto Serif Devanagari is the glyph fallback for Indic script (other scripts use the OS serif fallback)
+    this.F = '"Playfair Display","Noto Serif Devanagari",Georgia,serif';
     this.SENT = String.fromCharCode(0x200b); // kept in the hidden field so Backspace on an empty field still reports
-    this.PRESETS = [
-      { id: 'breathe', label: 'Breathe', sub: 'Slow sway · 3s', T: 3000 },
-      { id: 'grow', label: 'Grow & wither', sub: 'Bloom, then back · 6s', T: 6000 },
-      { id: 'typed', label: 'Typed', sub: 'Type, cut, repeat · 5s', T: 5000 },
-      { id: 'wind', label: 'Gust', sub: 'Wind sweeps through · 4s', T: 4000 },
-      { id: 'reach', label: 'Reach', sub: 'Stems follow a light · 6s', T: 6000 },
-      { id: 'scatter', label: 'Scatter', sub: 'Random bloom, fade · 6s', T: 6000 },
-      { id: 'visit', label: 'Visitor', sub: 'Butterfly drops by · 7s', T: 7000 }
-    ];
+  // T is the authored pass length: the pace each motion was tuned at, and the timeline posterDraw replays
+  this.PRESETS = [
+  { id: 'breathe', label: 'Breathe', sub: 'Slow sway', T: 3000 },
+  { id: 'grow', label: 'Grow & wither', sub: 'Bloom, then back', T: 6000 },
+  { id: 'typed', label: 'Typed', sub: 'Type, cut, repeat', T: 5000 },
+  { id: 'wind', label: 'Gust', sub: 'Wind sweeps through', T: 4000 },
+  { id: 'reach', label: 'Reach', sub: 'Stems follow a light', T: 6000 },
+  { id: 'scatter', label: 'Scatter', sub: 'Random bloom, fade', T: 6000 },
+  { id: 'visit', label: 'Visitor', sub: 'Butterfly drops by', T: 7000 }
+  ];
     // name, background, flower, stem & leaf, flower line, type
     this.PAL = [
       ['Rose noir', '#000000', '#FF1400', '#2242B8', '#FFB4A8', '#FFFFFF', '#3D6CFF'],
@@ -178,17 +340,41 @@ class Garden {
       ['Blush', '#FAD4D8', '#C8102E', '#274690', '#FFE3E6', '#1A1A1A'],
       ['Mono', '#000000', '#F2F2F2', '#6E6E6E', '#000000', '#FFFFFF']
     ];
-    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, status: '', busy: false };
+    // poster shapes: the picker sets the sheet's pixel size and the choice is remembered as the visitor's default
+    this.RATIOS = [
+      { id: '1:1', label: 'Square', w: 1080, h: 1080 },
+      { id: '4:5', label: 'Portrait', w: 1080, h: 1350 },
+      { id: '3:4', label: 'Print', w: 1080, h: 1440 },
+      { id: '9:16', label: 'Story', w: 1080, h: 1920 },
+      { id: '4:3', label: 'Classic', w: 1440, h: 1080 },
+      { id: '16:9', label: 'Wide', w: 1920, h: 1080 }
+    ];
+    let ratio = '1:1';
+    try { const saved = localStorage.getItem('rosemorie-poster-ratio'); if (saved && this.RATIOS.some(r => r.id === saved)) ratio = saved; } catch (e) {}
+    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, loop: 30, pspeed: 1, ratio, status: '', busy: false };
     this.$ = id => document.getElementById(id);
     this.cv = this.$('cv'); this.inp = this.$('inp'); this.pcv = this.$('pcv');
     this.init();
   }
 
   init() {
-    this.letters = []; this.uid = 1; this.cache = {}; this.Sd = 0; this.St = 0; this.wrapped = false;
+    this.letters = []; this.uid = 1; this.cache = {}; this.Sd = 0; this.St = 0;
+    // long-text flow state: wrapped rows of the whole document, a virtual scroll offset, and the auto-follow flag
+    this.rows = []; this.flow = false; this.scroll = 0; this.scrollT = 0; this.follow = true;
+    this.lh = 0; this.bandTop = 0; this.bandH = 0; this.docH = 0; this.maxScroll = 0; this.padTop = 0; this.padBottom = 0;
+    this._wrap = null; this._lsig = ''; this._recLo = null; this._recHi = null; this._hasDead = false;
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
+    this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
     this.g = this.cv.getContext('2d');
     this.fa = {}; this.mx = null; this.flies = []; this.perch = []; this.gifts = []; this.peers = new Map();
+    this.bloom = true; this.pulses = []; this._pulseAt = 0;
+    try { if (localStorage.getItem('rosemorie-bloom') === 'off') this.bloom = false; } catch (e) {}
+    const motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.reduce = !!(motion && motion.matches);
+    if (motion) {
+      const onMotion = e => { this.reduce = e.matches; if (this.reduce) this.pulses.length = 0; };
+      if (motion.addEventListener) motion.addEventListener('change', onMotion); else if (motion.addListener) motion.addListener(onMotion);
+    }
     this.buildUI();
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -208,6 +394,8 @@ class Garden {
     fld.addEventListener('input', () => this.inputDiff(fld));
     fld.addEventListener('compositionstart', () => { this.composing = true; });
     fld.addEventListener('compositionend', () => { this.composing = false; setTimeout(() => { if (!this.composing) this.inputDiff(fld); }, 0); });
+    // paste is read straight from the clipboard so multi-line / long text is never flattened by the field
+    window.addEventListener('paste', e => this.onPaste(e));
     this.vv = window.visualViewport || null; this.vvMax = 0;
     if (this.vv && this.touch) { this.vv.addEventListener('resize', () => this.syncVV()); this.vv.addEventListener('scroll', () => this.syncVV()); this.syncVV(); }
     // app-level pointer handling
@@ -218,9 +406,39 @@ class Garden {
       // touch: leave focus (and the keyboard) where it is while tapping; the tap's click opens the keyboard
       if (touch) { if (ev.cancelable && (onCanvas || (ev.target.closest && ev.target.closest('button')))) ev.preventDefault(); }
       else this.inp.focus({ preventScroll: true });
-      if (onCanvas && !this.frozen) this.spawnFly(ev.clientX, ev.clientY);
+      if (onCanvas && this.canScroll()) {
+        this._drag = { id: ev.pointerId, y: ev.clientY, s: this.scrollT, moved: false, touch };
+        try { this.cv.setPointerCapture(ev.pointerId); } catch (err) {}
+      }
+      // when a long text is scrollable, a touch drag scrolls instead of planting a butterfly; a clean tap still plants one on release
+      if (onCanvas && !this.frozen && !(touch && this.canScroll())) this.spawnFly(ev.clientX, ev.clientY);
+      // a press on the garden itself (never on the toolbar, music pill or panels) sends a soft mist pulse through the type
+      if (onCanvas && !this.frozen && ev.button === 0) { const r = this.cv.getBoundingClientRect(); this.spawnPulse(ev.clientX - r.left, ev.clientY - r.top, 'tap'); }
     });
-    app.addEventListener('click', ev => { if (this.state.mode === 'type' && this.ptype !== 'mouse' && ev.target === this.cv) this.inp.focus({ preventScroll: true }); });
+    app.addEventListener('click', ev => {
+      if (this.state.mode === 'type' && this.ptype !== 'mouse' && ev.target === this.cv && !this._suppressTap) this.inp.focus({ preventScroll: true });
+      this._suppressTap = false;
+    });
+    window.addEventListener('pointermove', ev => {
+      const d = this._drag; if (!d || ev.pointerId !== d.id) return;
+      const dy = ev.clientY - d.y;
+      if (!d.moved && Math.abs(dy) > 7) d.moved = true;
+      if (d.moved) { this.scrollTo(d.s - dy, true); if (ev.cancelable) ev.preventDefault(); }
+    });
+    const endDrag = ev => {
+      const d = this._drag; if (!d || (ev.pointerId != null && ev.pointerId !== d.id)) return;
+      this._drag = null;
+      if (d.moved) { this._suppressTap = true; setTimeout(() => { this._suppressTap = false; }, 120); }
+      else if (d.touch && !this.frozen) this.spawnFly(ev.clientX, ev.clientY);
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    app.addEventListener('wheel', ev => {
+      if (this.state.mode !== 'type' || !this.canScroll()) return;
+      const unit = ev.deltaMode === 1 ? this.lh : ev.deltaMode === 2 ? this.bandH : 1;
+      ev.preventDefault();
+      this.scrollTo(this.scrollT + ev.deltaY * unit, true);
+    }, { passive: false });
     // double-click / double-tap on the garden leaves a rose
     window.addEventListener('pointerdown', e => {
       if (this.state.mode !== 'type' || this.frozen || e.target !== this.cv) return;
@@ -231,10 +449,14 @@ class Garden {
         this.liveRose({ x: Math.round(e.clientX / this.W * 1000) / 1000, y: Math.round(e.clientY / this.H * 1000) / 1000, s: Math.floor(Math.random() * 1e6) });
       }
     });
-    if (document.fonts) document.fonts.load(`700 100px ${this.F}`).then(() => { this.cache = {}; this.layout(); this.buildPoster(); }).catch(() => {});
+    const bootReplay = () => this.bootReplayText();
+    if (document.fonts) Promise.all([document.fonts.load('700 100px "Playfair Display"'), document.fonts.load('700 100px "Noto Serif Devanagari"')]).then(() => { this.cache = {}; this.layout(true); this.buildPoster(); this.ui(); this.syncScrim(); bootReplay(); }).catch(bootReplay);
+    else bootReplay();
     this.vmime = typeof MediaRecorder !== 'undefined' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
     this.buildPoster();
     this.ui();
+    this.replayUI();
+    this.bloomUI();
     const loop = () => { requestAnimationFrame(loop); this.frame(); };
     loop();
     if (!this.touch) setTimeout(() => this.inp.focus({ preventScroll: true }), 50);
@@ -246,7 +468,7 @@ class Garden {
     this.modeBtns = [['type', 'Type'], ['poster', 'Poster']].map(([id, label]) => {
       const b = document.createElement('button'); b.textContent = label;
       b.addEventListener('click', () => {
-        if (id === 'poster' && S.state.mode !== 'poster') S.upd({ mode: 'poster', text: S.liveText() || S.state.text });
+        if (id === 'poster' && S.state.mode !== 'poster') { S.stopReplay(true); S.upd({ mode: 'poster', text: S.liveText() || S.state.text }); }
         else if (id === 'type') S.setS({ mode: 'type' }, () => { S.resize(); S.inp.focus({ preventScroll: true }); });
       });
       this.$('modes').appendChild(b); return { id, b };
@@ -274,9 +496,32 @@ class Garden {
       b.addEventListener('click', () => S.upd({ preset: p.id }));
       this.$('presets').appendChild(b); return { id: p.id, b };
     });
+    this.loopIn = this.$('ploop');
+    this.loopIn.addEventListener('input', () => this.setS({ loop: Math.max(20, Math.min(120, Math.round(Number(this.loopIn.value) || 30))) }));
+    this.passBtns = Array.from(this.$('pspd').querySelectorAll('button'));
+    this.passBtns.forEach(b => b.addEventListener('click', () => this.setS({ pspeed: Number(b.getAttribute('data-np')) || 1 })));
     this.$('bpng').addEventListener('click', () => { this.savePNG(); this.refocus(); });
+    this.$('bpngf').addEventListener('click', () => { this.savePNG(true); this.refocus(); });
     this.$('bsvg').addEventListener('click', () => { this.saveSVG(); this.refocus(); });
-    this.$('ptext').addEventListener('change', e => this.upd({ text: e.target.value }));
+    this.$('bbloom').addEventListener('click', () => {
+      this.bloom = !this.bloom; if (!this.bloom) this.pulses.length = 0;
+      try { localStorage.setItem('rosemorie-bloom', this.bloom ? 'on' : 'off'); } catch (e) {}
+      this.bloomUI(); this.refocus();
+    });
+    this.ratioBtns = this.RATIOS.map(r => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-tg', 'btn');
+      b.textContent = r.id; b.title = r.label + ' · ' + r.w + ' × ' + r.h; b.setAttribute('aria-label', r.label + ' poster, ' + r.id);
+      b.addEventListener('click', () => this.setRatio(r.id));
+      this.$('pratio').appendChild(b);
+      return { id: r.id, b };
+    });
+    const ptext = this.$('ptext');
+    ptext.addEventListener('input', e => {
+      const v = e.target.value;
+      clearTimeout(this._ptT);
+      this._ptT = setTimeout(() => { if (this.state.mode === 'poster') this.upd({ text: v }); }, 220);
+    });
+    ptext.addEventListener('blur', e => { clearTimeout(this._ptT); if (this.state.mode === 'poster' && e.target.value !== this.state.text) this.upd({ text: e.target.value }); });
     this.$('regrow').addEventListener('click', () => this.upd({ seed: Math.floor(Math.random() * 1e6) }));
     this.$('xvid').addEventListener('click', () => this.exportVideo());
     this.$('xfr').addEventListener('click', () => this.exportFrames());
@@ -286,9 +531,19 @@ class Garden {
     this.$('brst').addEventListener('click', () => this.restoreGarden());
     this.$('fzx').addEventListener('click', () => this.exportArtwork());
     this.$('fzr').addEventListener('click', () => this.resume());
+    // Live typing replay controls
+    this.speedBtns = Array.from(this.$('rspd').querySelectorAll('button'));
+    this.speedBtns.forEach(b => b.addEventListener('click', () => {
+      this.replaySpeed = Number(b.getAttribute('data-ms')) || 85;
+      if (this.replayInst) this.replayInst.setSpeed(this.replaySpeed);
+      this.replayUI(); this.refocus();
+    }));
+    this.$('brpl').addEventListener('click', () => { this.replaying ? this.stopReplay(true) : this.startReplay(); this.refocus(); });
+    this.$('blnk').addEventListener('click', () => { this.copyReplayLink(); this.refocus(); });
+    this.$('bhml').addEventListener('click', () => { this.downloadReplayHTML(); this.refocus(); });
   }
   ui() {
-    const s = this.state, isType = s.mode === 'type', pc = this.pal(), pr = this.preset();
+    const s = this.state, isType = s.mode === 'type', pc = this.pal(), pr = this.preset(), R = this.ratio();
     this.cv.style.display = isType ? 'block' : 'none';
     this.$('bar').style.display = isType && this.props.showHint ? 'flex' : 'none';
     const po = this.$('poster'); po.style.display = isType ? 'none' : 'grid'; po.classList.toggle('on', !isType);
@@ -304,25 +559,88 @@ class Garden {
       this.pgBtns[i].style.borderColor = on ? '#FFFFFF' : '#2A2A2A';
     });
     this.prBtns.forEach(p => { const on = s.preset === p.id; p.b.style.background = on ? '#161616' : 'transparent'; p.b.style.borderColor = on ? '#FFFFFF' : '#2A2A2A'; });
-    this.$('info').textContent = `1:1 · ${pr.T / 1000}s loop · 30 fps`;
+    const pace = this.posterPace(this.posterT || pr.T);
+    this.loopIn.value = String(s.loop);
+    this.loopIn.setAttribute('aria-valuetext', this.fmtLoop(pace.loop));
+    this.$('ploopv').textContent = this.fmtLoop(pace.loop);
+    this.passBtns.forEach(b => {
+      const on = Number(b.getAttribute('data-np')) === pace.passes;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    this.$('ppace').textContent = `${pace.passes === 1 ? '1 pass' : pace.passes + ' passes'} per loop · speed ${this.fmtPace(pace.pace)}`;
+    // the stage canvas and the export label follow the chosen shape
+    if (this.pcv.width !== R.w) this.pcv.width = R.w;
+    if (this.pcv.height !== R.h) this.pcv.height = R.h;
+    this.pcv.style.setProperty('--par', String(R.w / R.h));
+    if (this.ratioBtns) this.ratioBtns.forEach(r => r.b.setAttribute('aria-pressed', s.ratio === r.id ? 'true' : 'false'));
+    this.$('info').textContent = `${R.id} · ${this.fmtLoop(pace.loop)} loop · 30 fps`;
+    this.$('xlab').textContent = `Export · ${R.w} × ${R.h} loop`;
     if (document.activeElement !== this.$('ptext')) this.$('ptext').value = s.text;
-    this.$('xvid').textContent = this.vmime ? (s.busy ? 'Exporting…' : `Export ${this.vmime.includes('mp4') ? 'MP4' : 'WebM'} loop`) : 'Video export unavailable';
+    this.$('xvid').textContent = this.vmime ? (s.busy ? 'Exporting…' : `Export ${this.vmime.includes('mp4') ? 'MP4' : 'WebM'} loop · ${this.fmtLoop(pace.loop)}`) : 'Video export unavailable';
     this.$('xvid').disabled = s.busy; this.$('xfr').disabled = s.busy;
     this.$('status').textContent = s.status;
+    if (!isType) { const pf = this.$('bpngf'), hs = this.$('hscroll'); if (pf) pf.style.display = 'none'; if (hs) hs.style.display = 'none'; this._chromeShow = false; }
+    this.syncScrim();
+  }
+  // flow-only controls: "PNG full" and the scroll hint appear when the poem is taller than the visible band
+  flowChrome() {
+    const show = this.state.mode === 'type' && this.canScroll();
+    if (this._chromeShow === show) return;
+    this._chromeShow = show;
+    const pf = this.$('bpngf'), hs = this.$('hscroll');
+    if (pf) pf.style.display = show ? '' : 'none';
+    if (hs) hs.style.display = show ? '' : 'none';
+    // the toolbar can wrap differently once these appear, so measure the band again on the next tick
+    clearTimeout(this._chromeT);
+    this._chromeT = setTimeout(() => { if (this.W && this.state.mode === 'type') this.resize(); }, 0);
+  }
+  canScroll() { return this.flow && this.maxScroll > 0.5; }
+  scrollTo(v, manual) {
+    if (!this.flow) return;
+    const m = this.maxScroll || 0, y = Math.max(0, Math.min(m, v));
+    if (manual) { this.scroll = this.scrollT = y; this.follow = y >= m - 2; }
+    else { this.scrollT = y; }
+  }
+  scrollBy(d, manual) { this.scrollTo(this.scrollT + d, manual); }
+  followEnd() { this.follow = true; if (this.flow) this.scrollT = this.maxScroll || 0; }
+  bloomUI() {
+    const b = this.$('bbloom'); if (!b) return;
+    b.setAttribute('aria-pressed', this.bloom ? 'true' : 'false');
+  }
+  // soft palette-coloured scrim behind the bottom controls so the toolbar stays legible over the garden
+  syncScrim() {
+    const s = this.$('bars'), b = this.$('bar'); if (!s || !b) return;
+    const c = b.querySelector('[data-tg="ctrls"]'), r = b.getBoundingClientRect();
+    if (this.state.mode !== 'type' || !this.props.showHint || !c || !r.height) { s.style.display = 'none'; return; }
+    const cvTop = this.cv.getBoundingClientRect().top, ct = c.getBoundingClientRect().top - cvTop, bt = r.top - cvTop;
+    const edge = this.flow ? bt : ct, top = edge - 6, solid = Math.min(this.H, edge + 12);
+    if (solid - top < 12) { s.style.display = 'none'; return; }
+    const bg = this.pal().bg, m = /^#([0-9a-f]{6})$/i.exec(bg), rgb = m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).join(',') : '0,0,0';
+    s.style.display = 'block';
+    s.style.height = Math.ceil(this.H - top + 2) + 'px';
+    s.style.background = `linear-gradient(to top, rgba(${rgb},0.86) 0, rgba(${rgb},0.82) ${Math.round(this.H - solid)}px, rgba(${rgb},0) 100%)`;
   }
   setS(patch, cb) { Object.assign(this.state, patch); this.ui(); if (cb) cb(); }
-  upd(patch) { this.setS(patch, () => this.buildPoster()); }
+  upd(patch) { Object.assign(this.state, patch); this.buildPoster(); this.ui(); }
+  ratio() { return this.RATIOS.find(r => r.id === this.state.ratio) || this.RATIOS[0]; }
+  setRatio(id) {
+    if (this.state.ratio === id || !this.RATIOS.some(r => r.id === id)) return;
+    try { localStorage.setItem('rosemorie-poster-ratio', id); } catch (e) {}
+    Object.assign(this.state, { ratio: id });
+    this.buildPoster(); this.ui();
+  }
   refocus() { if (this.ptype === 'mouse' && this.state.mode === 'type') this.inp.focus({ preventScroll: true }); }
-  liveText() { return (this.letters || []).filter(l => !l.dead).map(l => l.ch).join('').trim(); }
+  liveText() { let t = ''; const A = this.letters || []; for (let i = 0; i < A.length; i++) if (!A[i].dead) t += A[i].ch; return t; }
 
   // ---------- Phase 3: Poster Freeze + Garden Memory ----------
-  toast(msg) {
+  toast(msg, ms) {
     const t = this.$('tst'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(this._tst); this._tst = setTimeout(() => t.classList.remove('on'), 2000);
+    clearTimeout(this._tst); this._tst = setTimeout(() => t.classList.remove('on'), ms || 2000);
   }
   // Poster Freeze: hold the exact current frame — breathing, cursor sway, caret and petals stop in place (no snapping)
   freeze() {
     if (this.frozen || this.state.mode !== 'type') return;
+    if (this.replaying) this.stopReplay(true);
     this.frozen = true; this.frozenNow = performance.now();
     this.$('fz').classList.add('on'); this.inp.blur();
   }
@@ -355,34 +673,39 @@ class Garden {
   // Garden Memory: deterministic state only (chars + seeds + palette), never pixels — a few hundred bytes
   saveGarden() {
     try {
-      const L = this.letters.filter(l => !l.dead).map(l => l.ch === ' '
-        ? { ch: ' ', id: l.id }
-        : { ch: l.ch, id: l.id, ws: l.ws, wi: l.wi, gs: l.gs ?? null, ts: l.ts ?? null, es: l.endEls ? (l.es ?? null) : null });
-      if (!L.some(l => l.ch !== ' ')) { this.toast('Nothing to save yet'); return; }
+      const L = this.letters.filter(l => !l.dead).map(l => (l.ch === ' ' || l.ch === '\n')
+        ? { ch: l.ch, id: l.id }
+        : { ch: l.ch, id: l.id, ws: l.ws, wi: l.wi, gs: l.gs ?? null, ts: l.ts ?? null, es: l.cutRel != null ? (l.es ?? null) : null });
+      if (!L.some(l => l.ch !== ' ' && l.ch !== '\n')) { this.toast('Nothing to save yet'); return; }
       localStorage.setItem('rosemorie-garden-save', JSON.stringify({ v: 1, pal: this.state.palette, L }));
       this.toast('Garden saved to memory');
-    } catch (e) { this.toast('Could not save garden'); }
+    } catch (e) {
+      const full = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+      this.toast(full ? 'Browser storage is full — garden not saved, your text is still here' : 'Could not save garden', 3600);
+    }
   }
   restoreGarden() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem('rosemorie-garden-save') || 'null'); } catch (e) { d = null; }
-    if (!d || !Array.isArray(d.L) || !d.L.some(l => l.ch !== ' ')) { this.toast('No saved garden found'); return; }
+    if (!d || !Array.isArray(d.L) || !d.L.some(l => l.ch !== ' ' && l.ch !== '\n')) { this.toast('No saved garden found'); return; }
+    this.stopReplay(false);
     if (this.frozen) this.resume();
     const born = performance.now() - 10000; // restored fully grown — no replay of the bloom
     this.letters = []; let prev = null;
     for (const s of d.L) {
-      const l = { ch: s.ch, id: s.id, birth: born, tb: born, els: [], prev: null };
-      if (s.ch !== ' ') {
-        l.ws = s.ws; l.wi = s.wi; l.gs = s.gs; l.ts = s.ts; l.es = s.es;
-        l.prev = prev && prev.ch !== ' ' ? prev : null;
-        this.gen(l);
-        if (l.es != null) this.genEnd(l, 0);
-      }
+      const c = (s && typeof s.ch === 'string' && s.ch) ? s.ch : ' ';
+      if (c === ' ' || c === '\n') { const sp = { ch: c, id: s.id, birth: born, els: [] }; this.letters.push(sp); prev = sp; continue; }
+      // botanical elements are grown lazily on first sight (deterministic seeds), so restoring long gardens stays instant
+      const l = { ch: c, id: s.id, birth: born, tb: born, els: undefined, endEls: s.es != null ? undefined : null, cutRel: s.es != null ? 0 : null, prev: null };
+      l.ws = s.ws; l.wi = s.wi; l.gs = s.gs != null ? s.gs : Math.floor(this.rand() * 1e6); l.ts = s.ts != null ? s.ts : Math.floor(this.rand() * 1e6); l.es = s.es;
+      l.prev = prev && prev.ch !== ' ' && prev.ch !== '\n' ? prev : null;
       this.letters.push(l); prev = l;
     }
     this.uid = this.letters.reduce((m, l) => Math.max(m, l.id + 1), this.uid);
     if (typeof d.pal === 'number' && this.PAL[d.pal]) this.setS({ palette: d.pal });
+    this.follow = true;
     this.layout(true);
+    this.replayUI();
     this.toast('Garden restored');
   }
 
@@ -563,68 +886,241 @@ class Garden {
     this.W = r.width; this.H = r.height; this.dpr = d;
     c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
     this.layout(true);
+    this.syncScrim();
   }
   mw(ch) {
+    if (ch === '\n') return 0;
     if (this.cache[ch] != null) return this.cache[ch];
     this.g.font = `700 100px ${this.F}`;
     let w = this.g.measureText(ch).width / 100;
     if (ch === ' ') w *= 1.4;
+    if (!(w > 0)) w = 0.3; // control / zero-width graphemes still take a little room so wrap and caret stay sane
     return (this.cache[ch] = w);
   }
-  // sets tx/ty/tw on letters; keeps headroom for the garden above and below the type
-  layoutCore(A, W, H, prevWrapped) {
-    const maxW = W * 0.8, S0 = H * 0.28, LH = 2.1;
-    const ws = A.map(l => this.mw(l.ch));
-    const words = []; let cur = null;
-    A.forEach((l, i) => {
-      if (l.ch === ' ') { if (cur) { words.push(cur); cur = null; } words.push({ sp: true, idx: [i] }); }
-      else { if (!cur) cur = { idx: [] }; cur.idx.push(i); }
-    });
-    if (cur) words.push(cur);
-    const lineW = (li, S) => { let e = li.length; while (e > 0 && A[li[e-1]].ch === ' ') e--; let w = 0; for (let k = 0; k < e; k++) w += ws[li[k]]; return w * S; };
-    const wrap = S => {
-      const lines = [[]]; let lw = 0;
-      for (const w of words) {
-        const ww = w.idx.reduce((s, i) => s + ws[i], 0) * S;
-        if (!w.sp && lw > 0 && lw + ww > maxW) { lines.push([]); lw = 0; }
-        lines[lines.length - 1].push(...w.idx); lw += ww;
-      }
-      return lines;
-    };
-    let lines = [A.map((_, i) => i)];
-    const unit = lineW(lines[0], 1);
-    let S = unit > 0 ? Math.min(S0, maxW / unit) : S0;
-    const multi = words.filter(w => !w.sp).length > 1;
-    let wrapped = multi && (S < H * 0.1 || (prevWrapped && S < H * 0.14));
-    if (wrapped) {
-      let lo = H * 0.03, hi = H * 0.15;
-      for (let k = 0; k < 22; k++) {
-        const mid = (lo + hi) / 2, ls = wrap(mid);
-        const ok = ls.every(li => lineW(li, mid) <= maxW) && ls.length * LH * mid <= H * 0.82;
-        if (ok) lo = mid; else hi = mid;
-      }
-      S = lo; lines = wrap(S);
-      if (lines.length < 2) wrapped = false;
+  // grapheme-level wrap: word boundaries, explicit newlines, and hard breaks for words wider than the column.
+  // When the text only grew at the end and the column is unchanged, the earlier rows are reused as-is.
+  wrapRows(A, maxW, S, reuseRows, reuseFrom) {
+    let kept = 0;
+    const rows = reuseRows ? reuseRows.slice(0, -1) : [];
+    let row = [], rowW = 0, hasWord = false, i = 0;
+    if (reuseRows && reuseRows.length) {
+      kept = reuseRows.length - 1;
+      const prevRow = reuseRows[reuseRows.length - 1];
+      row = prevRow.slice();
+      for (const l of row) rowW += this.mw(l.ch) * S;
+      hasWord = row.some(l => l.ch !== ' ' && l.ch !== '\n');
+      i = reuseFrom + prevRow.length;
     }
-    const n = lines.length, lh = LH * S;
-    lines.forEach((li, k) => {
-      let x = W / 2 - lineW(li, S) / 2;
-      const y = H / 2 + (k - (n - 1) / 2) * lh + 0.33 * S;
-      li.forEach(i => { const l = A[i], w = ws[i] * S; l.tx = x + w / 2; l.ty = y; l.tw = w; l.line = k; x += w; });
-    });
-    return { S, wrapped, n };
+    const push = () => { rows.push(row); row = []; rowW = 0; hasWord = false; };
+    while (i < A.length) {
+      const l = A[i];
+      if (l.ch === '\n') { row.push(l); i++; push(); continue; }
+      if (l.ch === ' ') { row.push(l); rowW += this.mw(' ') * S; i++; continue; }
+      let j = i, wW = 0;
+      while (j < A.length && A[j].ch !== ' ' && A[j].ch !== '\n') { wW += this.mw(A[j].ch) * S; j++; }
+      if (hasWord && rowW + wW > maxW) push();
+      if (wW > maxW) {
+        for (let k = i; k < j; k++) {
+          const cw = this.mw(A[k].ch) * S;
+          if (hasWord && rowW + cw > maxW) push();
+          row.push(A[k]); rowW += cw; hasWord = true;
+        }
+      } else {
+        for (let k = i; k < j; k++) row.push(A[k]);
+        rowW += wW; hasWord = true;
+      }
+      i = j;
+    }
+    // a text that ends without a newline has no empty row after it; an incremental pass that consumed
+    // nothing might still be holding an emptied last row
+    if (row.length || !rows.length || i === 0 || (i > 0 && A[i - 1] && A[i - 1].ch === '\n')) rows.push(row);
+    return { rows, kept };
   }
+  // sets tx/ty/tw/line for each row; newline letters sit at the start of the following line so the caret lands there
+  placeRows(rows, S, W, baselineOf) {
+    const n = rows.length, starts = [], widths = [];
+    for (let k = 0; k < n; k++) {
+      const row = rows[k];
+      let e = row.length; while (e > 0 && (row[e - 1].ch === ' ' || row[e - 1].ch === '\n')) e--;
+      let w = 0; for (let i = 0; i < e; i++) w += this.mw(row[i].ch) * S;
+      widths.push(w); starts.push(W / 2 - w / 2);
+    }
+    for (let k = 0; k < n; k++) {
+      const row = rows[k], y = baselineOf(k);
+      let x = starts[k];
+      for (const l of row) {
+        l.line = k;
+        if (l.ch === '\n') { l.tx = k + 1 < n ? starts[k + 1] : W / 2; l.ty = k + 1 < n ? baselineOf(k + 1) : y; l.tw = 0; continue; }
+        const w = this.mw(l.ch) * S;
+        l.tx = x + w / 2; l.ty = y; l.tw = w; x += w;
+      }
+    }
+    return { starts, widths };
+  }
+  // layout cache: only recomputed when the live text, the viewport or a snap request changes
   layout(snap) {
     if (!this.W) return;
-    const A = this.letters.filter(l => !l.dead);
-    const res = this.layoutCore(A, this.W, this.H, this.wrapped);
-    this.wrapped = res.wrapped;
+    const W = this.W, H = this.H;
+    const A = [];
+    for (const l of this.letters) if (!l.dead) A.push(l);
+    const sig = A.length + ':' + (A.length ? A[A.length - 1].id : 0) + ':' + Math.round(W) + ':' + Math.round(H) + ':' + (snap ? 's' : 'n');
+    if (!snap && sig === this._lsig) return;
+    this._lsig = sig;
+    if (!A.length) {
+      this.rows = []; this._wrap = null; this.flow = false; this.docH = 0; this.maxScroll = 0; this.scroll = this.scrollT = 0;
+      const S0 = H * 0.28;
+      this.St = this.Sd = S0; this.cx = this.ctx_ = W / 2; this.cy = this.cty = H / 2; this.S = S0; this.lh = 0;
+      this.flowChrome(); this.syncScrim();
+      return;
+    }
+    const maxW = Math.min(W * 0.8, 980);
+    const S0 = H * 0.28;
+    let unit = 0, hasNL = false;
+    for (const l of A) { if (l.ch === '\n') hasNL = true; else unit += this.mw(l.ch); }
+
+    // --- composed single line: the original big centred headline ---
+    if (!hasNL && unit * S0 <= maxW) {
+      const S = S0, lh = S * 2.1;
+      let e = A.length; while (e > 0 && A[e - 1].ch === ' ') e--;
+      let cw = 0; for (let i = 0; i < e; i++) cw += this.mw(A[i].ch);
+      let x = W / 2 - cw * S / 2;
+      const y = H / 2 + 0.33 * S;
+      for (const l of A) { const w = this.mw(l.ch) * S; l.tx = x + w / 2; l.ty = y; l.tw = w; l.line = 0; x += w; }
+      this.applyDisplay(A, [A], S, lh, snap);
+      return;
+    }
+
+    const Sf = Math.max(22, Math.min(56, Math.min(W * 0.066, H * 0.082))); // comfortable reading size for flowing text
+    const LH = 2.1;
+    // the whole canvas is the page: type composes between the top clearance and the bottom toolbar, with no reserved band below
+    const cvRect = this.cv.getBoundingClientRect();
+    const barRect = this.$('bar').getBoundingClientRect();
+    const barTop = barRect.height ? barRect.top - cvRect.top : H - 72;
+    const bandTop = Math.min(76, Math.max(52, H * 0.1));
+    const bandBottom = Math.min(H - 24, barTop - 14);
+    const dryH = Math.max(H * 0.2, bandBottom - bandTop);
+
+    // --- wrapped text that still fits above the toolbar: keep the original composed look ---
+    let lo = Sf, hi = Math.max(Sf, Math.min(H * 0.15, S0));
+    for (let k = 0; k < 18; k++) {
+      const mid = (lo + hi) / 2, rs = this.wrapRows(A, maxW, mid, null, 0).rows;
+      if (rs.length * LH * mid <= dryH) lo = mid; else hi = mid;
+    }
+    const fitW = this.wrapRows(A, maxW, lo, null, 0).rows;
+    if (lo >= Sf - 0.01 && fitW.length * LH * lo <= dryH) {
+      const S = lo, lh = LH * S, n = fitW.length, cy = (bandTop + bandBottom) / 2;
+      this.placeRows(fitW, S, W, k => cy + (k - (n - 1) / 2) * lh + 0.33 * S);
+      this.applyDisplay(A, fitW, S, lh, snap);
+      return;
+    }
+
+    // --- long text: fixed reading size, top-anchored document, virtual scrolling across the full canvas height ---
+    const S = Sf, lh = S * 1.9;
+    const bandH = Math.max(lh, bandBottom - bandTop);
+    const padTop = lh * 0.5, padBottom = lh * 0.8;
+
+    // incremental wrap: greedy wrapping leaves every row final except the last two (the last row can
+    // grow, and shrinking it can pull its words back up a row), so reflow just those whenever the
+    // earlier rows still line up with the text
+    let reuse = null, reuseFrom = 0;
+    const cache = this._wrap;
+    if (cache && cache.maxW === maxW && cache.S === S && cache.rows && cache.rows.length >= 2) {
+      const r0 = cache.rows, keepN = r0.length - 2;
+      let i0 = 0; for (let r = 0; r < keepN; r++) i0 += r0[r].length;
+      const prev = keepN > 0 ? r0[keepN - 1] : null;
+      const aligned = i0 <= A.length && (!prev || !prev.length || (i0 > 0 && A[i0 - 1] === prev[prev.length - 1]));
+      if (aligned) { reuse = r0.slice(0, keepN); reuse.push([]); reuseFrom = i0; }
+    }
+    const wr = this.wrapRows(A, maxW, S, reuse, reuseFrom);
+    const rows = wr.rows, kept = wr.kept, n = rows.length;
+    this.rows = rows; this.flow = true; this.S = S; this.lh = lh;
+    this.bandTop = bandTop; this.bandH = bandH;
+    this.padTop = padTop; this.padBottom = padBottom;
+    this.docH = padTop + n * lh + padBottom;
+    this.maxScroll = Math.max(0, this.docH - bandH);
+    this._wrap = { maxW, S, rows };
+
+    // horizontal placement only for rows from the rewrapped tail onward
+    const geom = [];
+    for (let k = kept; k < n; k++) {
+      const row = rows[k];
+      let e = row.length; while (e > 0 && (row[e - 1].ch === ' ' || row[e - 1].ch === '\n')) e--;
+      let w = 0; for (let i = 0; i < e; i++) w += this.mw(row[i].ch) * S;
+      geom[k] = { x0: W / 2 - w / 2 };
+    }
+    const baseOf = k => bandTop + padTop + k * lh + 1.28 * S;
+    for (let k = kept; k < n; k++) {
+      const row = rows[k], y = baseOf(k);
+      let x = geom[k].x0;
+      for (const l of row) {
+        l.line = k;
+        if (l.ch === '\n') { l.tx = k + 1 < n ? geom[k + 1].x0 : W / 2; l.ty = k + 1 < n ? baseOf(k + 1) : y; l.tw = 0; continue; }
+        const w = this.mw(l.ch) * S; l.tx = x + w / 2; l.ty = y; l.tw = w; x += w;
+      }
+    }
+    if (kept > 0) { // the last reused row may end in a newline whose following line start just changed
+      const prow = rows[kept - 1], pn = prow[prow.length - 1];
+      if (pn && pn.ch === '\n') { pn.tx = geom[kept].x0; pn.ty = baseOf(kept); }
+      for (const l of prow) l.line = kept - 1;
+    }
+    for (let i = 0; i < A.length; i++) { const l = A[i], nx = A[i + 1]; l.isWordEnd = !nx || nx.ch === ' ' || nx.ch === '\n'; }
+    for (const l of A) { l.x = l.tx; l.y = l.ty; }
+    const last = A[A.length - 1];
+    this.St = S; this.Sd = S;
+    this.ctx_ = last.tx + last.tw / 2 + 0.07 * S;
+    this.cty = last.ty - 0.33 * S - this.scroll;
+    if (snap) { this.scroll = this.scrollT = this.follow ? this.maxScroll : Math.min(this.scroll, this.maxScroll); }
+    if (this.follow) this.scrollT = this.maxScroll;
+    this.scroll = Math.max(0, Math.min(this.maxScroll, this.scroll));
+    this.scrollT = Math.max(0, Math.min(this.maxScroll, this.scrollT));
+    this.cty = last.ty - 0.33 * S - this.scroll;
+    this.cx = this.ctx_; this.cy = this.cty;
+    this.flowChrome(); this.syncScrim();
+  }
+  // composed (non-flow) placement: letters ease toward their targets, as before
+  applyDisplay(A, rows, S, lh, snap) {
+    this.rows = rows; this._wrap = null; this.flow = false; this.docH = 0; this.maxScroll = 0; this.scroll = this.scrollT = 0;
+    this.lh = lh;
+    for (let i = 0; i < A.length; i++) { const l = A[i], nx = A[i + 1]; l.isWordEnd = !nx || nx.ch === ' ' || nx.ch === '\n'; }
     A.forEach(l => { if (l.x == null) { l.x = l.tx; l.y = l.ty; } });
-    const S = res.S, last = A[A.length - 1];
+    const last = A[A.length - 1];
     this.St = S;
     this.ctx_ = last ? last.tx + last.tw / 2 + 0.07 * S : this.W / 2;
     this.cty = last ? last.ty - 0.33 * S : this.H / 2;
     if (snap || !this.Sd) { this.Sd = S; this.cx = this.ctx_; this.cy = this.cty; A.forEach(l => { l.x = l.tx; l.y = l.ty; }); }
+    this.flowChrome(); this.syncScrim();
+  }
+  // visible slice of the flowing document; letters outside the band are not drawn, and their decorations are recycled
+  flowView() {
+    const rows = this.rows, n = rows.length, lh = this.lh || 1, bandH = this.bandH, sc = this.scroll;
+    const k0 = Math.max(0, Math.floor((sc - this.padTop) / lh) - 1);
+    const k1 = Math.min(n - 1, Math.ceil((sc + bandH - this.padTop) / lh) + 1);
+    const vis = [];
+    for (let k = k0; k <= k1; k++) {
+      const row = rows[k]; if (!row) continue;
+      for (const l of row) { if (l.dead) continue; l.x = l.tx; l.y = l.ty - sc; vis.push(l); }
+    }
+    if (n > 40) {
+      const lo = k0 - 6, hi = k1 + 6;
+      if (this._recLo !== lo || this._recHi !== hi) {
+        this._recLo = lo; this._recHi = hi;
+        for (let k = 0; k < n; k++) {
+          if (k >= lo && k <= hi) continue;
+          const row = rows[k];
+          for (const l of row) if (l.els !== undefined) { l.els = undefined; l.endEls = l.cutRel != null ? undefined : null; l.tend = null; }
+        }
+      }
+    }
+    return vis;
+  }
+  // botanical budget: decorations are grown lazily and spread across at most ~110 letters of what is on screen
+  ensure(l, stride) {
+    if (l.ch === ' ' || l.ch === '\n') return;
+    if (l.els === undefined) {
+      if (stride > 1 && (l.id % stride) !== 0) { l.els = null; l.endEls = null; return; }
+      this.gen(l);
+      if (l.cutRel != null) this.genEnd(l, l.cutRel);
+    }
   }
 
   // ---------- phone: keyboard + visible area ----------
@@ -641,29 +1137,74 @@ class Garden {
     this.kbWas = kb;
     this.resize();
   }
-  wither(now) {
-    const A = this.letters.filter(l => !l.dead), last = A[A.length - 1];
+  wither(now, quiet) {
+    const last = this.lastLive();
     if (!last) return;
-    last.dead = now;
-    const pv = A[A.length - 2];
-    if (pv && pv.ch !== ' ') { pv.cut = null; pv.endEls = null; pv.tb = now; }
-    this.layout();
+    last.dead = now; this._hasDead = true;
+    const pv = this.prevLive(last);
+    if (pv && pv.ch !== ' ' && pv.ch !== '\n') { pv.cut = null; pv.cutRel = null; pv.endEls = null; pv.tb = now; }
+    if (!quiet) this.layout();
+  }
+  lastLive() { for (let i = this.letters.length - 1; i >= 0; i--) { const l = this.letters[i]; if (!l.dead) return l; } return null; }
+  prevLive(of) {
+    let skipped = false;
+    for (let i = this.letters.length - 1; i >= 0; i--) {
+      const l = this.letters[i]; if (l.dead) continue;
+      if (!skipped && l === of) { skipped = true; continue; }
+      return l;
+    }
+    return null;
+  }
+  // clipboard text arrives whole (newlines, emoji, Indic clusters and all); nothing is flattened or dropped
+  onPaste(e) {
+    if (this.state.mode !== 'type' || this.frozen) return;
+    const cd = e.clipboardData || window.clipboardData; if (!cd) return;
+    const text = cd.getData('text/plain') || cd.getData('text') || '';
+    if (!text) return;
+    e.preventDefault();
+    this.composing = false;
+    if (this.replaying) this.stopReplay(true);
+    this.insertText(text);
+  }
+  insertText(text) {
+    if (this.state.mode !== 'type' || this.frozen) return;
+    text = this.replayText(text);
+    if (!text) return;
+    const now = performance.now();
+    this.lastKey = now; this.follow = true;
+    this._batch = true;
+    for (const g of charStream(text)) this.add(g, now);
+    this._batch = false;
+    this.iv = this.SENT; this.inp.value = this.SENT;
+    this.layout(); this.followEnd(); this.replayUI();
   }
   // phone keyboards often skip real key events and write into the field instead: mirror the field and apply the difference
   inputDiff(el) {
     const S = this.SENT;
+    if (this.replaying) {
+      if (this.composing) { this.iv = el.value; return; }
+      const typed = el.value.split(S).join('');
+      el.value = S; this.iv = S;
+      if (typed) { this.stopReplay(true); this.insertText(typed); }
+      return;
+    }
     if (this.state.mode !== 'type' || this._kd || this.frozen) { this.iv = this.composing ? el.value : S; if (!this.composing) el.value = S; return; }
     const old = this.iv == null ? S : this.iv, cur = el.value;
     let p = 0; while (p < old.length && p < cur.length && old[p] === cur[p]) p++;
     let dels = old.length - p;
     if (p === 0 && old[0] === S && old.length > 1) dels -= 1;
     const now = performance.now(); this.lastKey = now;
-    for (let i = 0; i < dels; i++) this.wither(now);
-    for (const ch of cur.slice(p)) {
-      if (ch === S) continue;
-      if (ch.charCodeAt(0) === 10) { this.letters = []; this.layout(); } else this.add(ch, now);
-    }
+    // count removed graphemes (not UTF-16 units) so emoji and combining marks wither as one character
+    const gone = dels > 0 ? old.slice(p) : '';
+    const inserted = cur.slice(p).split(S).join('');
+    if (!gone && !inserted) { if (this.composing) this.iv = cur; else { el.value = S; this.iv = S; } return; }
+    this._batch = true;
+    if (gone) for (const g of charStream(gone)) { if (g !== S) this.wither(now, true); }
+    if (inserted) for (const g of charStream(inserted)) this.add(g, now);
+    this._batch = false;
     if (this.composing) this.iv = cur; else { el.value = S; this.iv = S; }
+    this.layout();
+    if (gone || inserted) { this.follow = true; this.followEnd(); this.replayUI(); }
   }
 
   // ---------- input ----------
@@ -671,37 +1212,199 @@ class Garden {
     if (this.state.mode !== 'type') return;
     if (this.frozen) { if (e.key === 'Escape') { e.preventDefault(); this.resume(); } return; } // frozen: only Escape resumes
     if (e.metaKey || e.ctrlKey || e.altKey) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.shiftKey ? this.saveSVG() : this.savePNG(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.shiftKey ? this.saveSVG() : this.savePNG(); return; }
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        this.replaying ? this.stopReplay(true) : this.startReplay();
+      }
       return;
     }
     if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
-    const now = performance.now();
-    const A = this.letters.filter(l => !l.dead), last = A[A.length - 1];
-    if (e.key === 'Backspace') {
-      e.preventDefault(); this.mark(); if (!last) return;
-      last.dead = now;
-      const pv = A[A.length - 2];
-      if (pv && pv.ch !== ' ') { pv.cut = null; pv.endEls = null; pv.tb = now; }
-      this.layout(); return;
+    // long poems scroll from the keyboard; arrows and page keys stay live even while a replay is running
+    if (this.canScroll() && (e.key === 'PageDown' || e.key === 'PageUp' || e.key === 'Home' || e.key === 'End' || ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !this.replaying))) {
+      e.preventDefault();
+      if (e.key === 'PageDown') this.scrollBy(this.bandH * 0.85, true);
+      else if (e.key === 'PageUp') this.scrollBy(-this.bandH * 0.85, true);
+      else if (e.key === 'Home') this.scrollTo(0, true);
+      else if (e.key === 'End') { this.follow = true; this.scrollTo(this.maxScroll, true); }
+      else this.scrollBy(e.key === 'ArrowDown' ? this.lh : -this.lh, true);
+      return;
     }
-    if (e.key === 'Enter') { e.preventDefault(); this.mark(); this.letters = []; this.layout(); return; }
+    if (this.replaying) {
+      if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'Enter' || (e.key.length === 1 && !e.isComposing)) { e.preventDefault(); this.stopReplay(true); }
+      return;
+    }
+    if (e.isComposing || e.keyCode === 229) return; // the IME composes through the hidden field instead
+    const now = performance.now();
+    if (e.key === 'Backspace') {
+      e.preventDefault(); if (!this.lastLive()) return;
+      this.mark(); this.wither(now); this.replayUI(); return;
+    }
+    if (e.key === 'Enter') { e.preventDefault(); this.mark(); this.add('\n', now); this.replayUI(); return; }
     if (e.key.length !== 1) return;
     e.preventDefault(); this.mark();
     this.add(e.key, now);
   }
-  mark() { this.lastKey = performance.now(); this._kd = true; setTimeout(() => { this._kd = false; }, 0); }
+  mark() { this.lastKey = performance.now(); this._kd = true; this.follow = true; setTimeout(() => { this._kd = false; }, 0); }
+  cutWord(last, now) {
+    last.cut = now; last.cutRel = now - last.birth;
+    if (last.es == null) last.es = Math.floor(this.rand() * 1e6);
+    last.endEls = undefined; // grown lazily on the next frame so its timing still starts at the cut
+  }
   add(ch, now) {
-    const A = this.letters.filter(l => !l.dead), last = A[A.length - 1];
-    if (ch === ' ') {
-      if (last && last.ch !== ' ') { last.cut = now; this.genEnd(last, now - last.birth); }
-      this.letters.push({ ch: ' ', id: this.uid++, birth: now, els: [] });
-      this.layout(); return;
+    const last = this.lastLive();
+    if (ch === '\n' || ch === ' ') {
+      if (last && last.ch !== ' ' && last.ch !== '\n') this.cutWord(last, now);
+      this.letters.push({ ch, id: this.uid++, birth: now, els: [] });
+      if (!this._batch) { this.layout(); this.followEnd(); }
+      return;
     }
-    const same = last && last.ch !== ' ';
-    const l = { ch, id: this.uid++, birth: now, tb: now, ws: same ? last.ws : Math.floor(this.rand() * 1e9), wi: same ? last.wi + 1 : 0, prev: same ? last : null };
-    this.gen(l);
+    const same = last && last.ch !== ' ' && last.ch !== '\n';
+    // seeds are fixed at birth so the garden is deterministic, recyclable and restorable without storing pixels
+    const l = { ch, id: this.uid++, birth: now, tb: now, ws: same ? last.ws : Math.floor(this.rand() * 1e9), wi: same ? last.wi + 1 : 0, prev: same ? last : null,
+      gs: Math.floor(this.rand() * 1e6), ts: Math.floor(this.rand() * 1e6), els: undefined, endEls: null, cutRel: null };
     this.letters.push(l);
-    this.layout();
+    if (!this._batch) { this.layout(); this.followEnd(); }
+  }
+
+  // ---------- Live typing replay ----------
+  // normalises line endings only: newlines, runs of spaces, punctuation, Unicode and emoji are all kept exactly
+  replayText(value) { return String(value == null ? '' : value).replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(/\u200b/g, ''); }
+  replayActive() { return !!(this.replayInst && this.replayInst.playing); }
+  // Garden Memory keeps only characters and seeds, so the saved words can be replayed on an empty canvas
+  savedGardenText() {
+    try {
+      const d = JSON.parse(localStorage.getItem('rosemorie-garden-save') || 'null');
+      if (!d || !Array.isArray(d.L)) return '';
+      return this.replayText(d.L.map(l => (l && l.ch) || ' ').join(''));
+    } catch (e) { return ''; }
+  }
+  sourceText() {
+    const live = this.replayText(this.liveText());
+    if (live.trim()) return { text: live, saved: false };
+    const saved = this.savedGardenText();
+    return saved.trim() ? { text: saved, saved: true } : { text: '', saved: false };
+  }
+  startReplay(override, quiet) {
+    if (this.state.mode !== 'type') { this.toast('Replay lives in Type mode'); return false; }
+    if (this.frozen) { this.toast('Resume the garden to replay'); return false; }
+    let source, fromSaved = false;
+    if (override != null) source = this.replayText(override);
+    else { const pick = this.sourceText(); source = pick.text; fromSaved = pick.saved; }
+    if (!source.trim()) { this.toast('Type something to replay'); return false; }
+    if (!this.replayInst) {
+      this.replayInst = new StreamReplay({
+        speedMs: this.replaySpeed,
+        useExternalLoop: true,
+        getText: () => this.replayText(this.liveText()),
+        clear: () => { this.letters = []; this.layout(true); },
+        onChar: ch => { this.add(ch, performance.now()); },
+        onRestore: full => { this.rebuildText(full); },
+        onStateChange: st => { this.replaying = st.playing; this.replayUI(); },
+        onFinish: () => { this.replaying = false; this.lastKey = performance.now(); this.replayUI(); this.refocus(); }
+      });
+    }
+    this.replayInst.setSpeed(this.replaySpeed);
+    const ok = this.replayInst.start(source);
+    if (ok && !quiet) this.toast(fromSaved ? 'Replaying your saved garden' : 'Replaying your typing');
+    if (ok) this.refocus();
+    return ok;
+  }
+  stopReplay(restore) {
+    if (!this.replayInst) return;
+    const was = this.replayInst.playing, full = this.replayInst.savedText;
+    this.replayInst.stop({ restore: false });
+    this.replaying = false;
+    if (restore && full) this.rebuildText(full);
+    else if (was) this.lastKey = performance.now();
+    this.replayUI();
+    this.refocus();
+  }
+  rebuildText(text) {
+    const born = performance.now() - 6000; // restored fully grown, like Save / Restore
+    this.letters = []; this._hasDead = false; this._wrap = null;
+    this._batch = true;
+    for (const g of charStream(text)) this.add(g, born);
+    this._batch = false;
+    this.follow = true;
+    this.layout(true);
+    this.lastKey = performance.now();
+  }
+  replayUI() {
+    const b = this.$('brpl'); if (!b) return;
+    const on = this.replayActive();
+    const saved = on ? false : this.sourceText().saved;
+    b.textContent = on ? 'Stop' : 'Replay';
+    b.setAttribute('aria-label', on ? 'Stop replaying typing' : saved ? 'Replay saved garden' : 'Replay typing live');
+    b.title = on ? 'Stop replay (Esc)' : saved ? 'Replay your saved garden (Ctrl/⌘ + Enter)' : 'Replay typing live (Ctrl/⌘ + Enter)';
+    if (this.speedBtns) this.speedBtns.forEach(s => {
+      const cur = Number(s.getAttribute('data-ms')) === this.replaySpeed;
+      s.classList.toggle('on', cur);
+      s.setAttribute('aria-pressed', cur ? 'true' : 'false');
+    });
+  }
+  replayBase() {
+    // embedded in the app: share the app URL (the page hands ?text= to the garden);
+    // opened on its own: point at this file so the link loads the same page
+    if (window.self !== window.top) return location.origin + '/';
+    return location.pathname.endsWith('.html') ? location.origin + location.pathname : location.origin + '/';
+  }
+  async copyReplayLink() {
+    const text = this.sourceText().text;
+    if (!text) { this.toast('Type something to share'); return; }
+    if (location.protocol === 'file:') { this.toast('Copy link works on the live site'); return; }
+    const url = this.replayBase() + '?text=' + encodeURIComponent(text);
+    if (url.length > 3000) {
+      // never cut the poem to fit a URL: point at the standalone replay file, which carries the complete text
+      const h = this.$('bhml');
+      if (h) { h.style.outline = '1px solid #fff'; setTimeout(() => { h.style.outline = ''; }, 2400); }
+      this.toast('This text is too long for a link — use Live HTML to share the full poem', 4200);
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); this.toast('Replay link copied'); return; }
+    } catch (e) { /* secure-context or permission failure: fall back to a selection copy */ }
+    try {
+      const t = document.createElement('textarea');
+      t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(t); t.select();
+      const ok = document.execCommand('copy'); t.remove();
+      this.toast(ok ? 'Replay link copied' : 'Could not copy the link');
+    } catch (e) { this.toast('Could not copy the link'); }
+  }
+  async downloadReplayHTML() {
+    const text = this.sourceText().text;
+    if (!text) { this.toast('Type something to export'); return; }
+    try {
+      const res = await fetch('/type-garden.html');
+      if (!res.ok) throw new Error('fetch failed');
+      let html = await res.text();
+      // the copy travels alone, so drop the music pill and its player (audio files stay behind);
+      // lastIndexOf skips this very method's own copy of the marker text
+      const cut = html.lastIndexOf('// ---------- background music');
+      if (cut > -1) { const s = html.lastIndexOf('<script>', cut); if (s > -1) html = html.slice(0, s) + '</body>\n</html>\n'; }
+      html = html.replace(/<div id="mp"[\s\S]*?<\/div>\s*/, '');
+      const data = JSON.stringify({ text }).replace(/</g, '\\u003c');
+      html = html.replace('<body>', '<body>\n<script id="rosemorie-data" type="application/json">' + data + '<\/script>');
+      await this.dl(new Blob([html], { type: 'text/html' }), 'rosemorie-replay.html');
+      this.toast('Live replay saved — open it to watch it type');
+    } catch (e) { this.toast('Could not build the replay file'); }
+  }
+  bootReplayText() {
+    if (this._booted) return; this._booted = true;
+    if (location.protocol === 'file:') {
+      const l = this.$('blnk'), h = this.$('bhml');
+      if (l) l.style.display = 'none'; if (h) h.style.display = 'none';
+    }
+    let text = '';
+    const node = document.getElementById('rosemorie-data');
+    if (node) { try { text = JSON.parse(node.textContent || '{}').text || ''; } catch (e) { text = ''; } }
+    if (!text) { try { text = new URLSearchParams(location.search).get('text') || ''; } catch (e) { text = ''; } }
+    text = this.replayText(text);
+    if (!text.trim()) return;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { this.rebuildText(text); return; }
+    this.startReplay(text, true);
   }
 
   // ---------- growth ----------
@@ -861,22 +1564,58 @@ class Garden {
   // ---------- render (shared by typing view + poster) ----------
   frame() {
     const now = performance.now(), dt = Math.min(64, now - (this.lt || now)); this.lt = now;
+    if (this.replaying && this.state.mode === 'type' && !this.frozen && this.replayInst) this.replayInst.advance(dt);
     if (this.state.mode === 'poster') {
-      if (!this.state.busy) this.posterDraw(this.pcv.getContext('2d'), now - (this.pt0 || 0));
+      // a poster with every letter in bloom can be heavy to draw: skip display frames rather than stall the page.
+      // the loop is time-based, so the motion itself is unchanged
+      if (!this.state.busy && now - (this._pLast || 0) >= (this._pDur || 0) + 4) {
+        const t0 = performance.now();
+        this.posterDraw(this.pcv.getContext('2d'), now - (this.pt0 || 0));
+        this._pDur = performance.now() - t0; this._pLast = now;
+      }
       return;
     }
     if (!this.W) return;
-    if (this.frozen) { this.paint(this.frozenNow, 'frozen'); return; } // Poster Freeze: repaint the held frame, physics paused
+    if (this.frozen) { this.paint(this.frozenNow, 'frozen'); return; } // Poster Freeze: repaint the held frame — breathing, cursor sway, caret and petals stop in place (no snapping)
+    this.advancePulses(dt);
     const k = 1 - Math.exp(-dt / 80);
+    if (this.flow) {
+      // ease the virtual scroll toward its target (typing and replay pull it to the newest line)
+      if (Math.abs(this.scrollT - this.scroll) > 0.2) {
+        this.scroll += (this.scrollT - this.scroll) * (this.reduce ? 1 : 1 - Math.exp(-dt / 110));
+        if (Math.abs(this.scrollT - this.scroll) < 0.3) this.scroll = this.scrollT;
+      }
+      const last = this.lastLive();
+      if (last) { this.ctx_ = last.tx + last.tw / 2 + 0.07 * this.St; this.cty = last.ty - 0.33 * this.St - this.scroll; }
+      this.Sd = this.St; this.cx = this.ctx_; this.cy = this.cty;
+      if (this._hasDead) this.cullDead(now);
+      this.paint(now, true);
+      return;
+    }
     this.Sd += (this.St - this.Sd) * k;
     this.cx += (this.ctx_ - this.cx) * k; this.cy += (this.cty - this.cy) * k;
     for (const l of this.letters) if (!l.dead && l.tx != null) { l.x += (l.tx - l.x) * k; l.y += (l.ty - l.y) * k; }
-    this.letters = this.letters.filter(l => !(l.dead && now - l.dead > 480));
+    if (this._hasDead) this.cullDead(now);
     this.paint(now, true);
+  }
+  cullDead(now) {
+    let old = false, any = false;
+    for (const l of this.letters) if (l.dead) { any = true; if (now - l.dead > 480) { old = true; break; } }
+    if (old) this.letters = this.letters.filter(l => !(l.dead && now - l.dead > 480));
+    this._hasDead = any && !old ? true : this.letters.some(l => l.dead);
   }
   pal() { const p = this.PAL[this.state.palette] || this.PAL[0]; return { bg: p[1], C: { red: p[2], blue: p[3], line: p[4], text: p[5], vein: p[1], tip: p[6] } }; }
   // stage: staged decay (rose closes → leaves retract → vine retracts); ink: ink-style letter entrance
-  mainState() { return { letters: this.letters, S: this.Sd, C: this.pal().C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 450, face: true, stage: true, ink: 380 }; }
+  // long-text flow only hands the visible rows to the renderer (plus any letters still withering)
+  mainState() {
+    let L = this.letters;
+    if (this.flow) {
+      const vis = this.flowView();
+      if (this._hasDead) { const deads = []; for (const l of this.letters) if (l.dead) deads.push(l); L = vis.concat(deads); }
+      else L = vis;
+    }
+    return { letters: L, S: this.Sd, C: this.pal().C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 450, face: true, stage: true, ink: 380 };
+  }
   // per-element decay factor; staged only when st.stage, otherwise the original uniform kk
   dk(st, l, kk, t) {
     if (!st.stage || !l.dead) return kk;
@@ -912,13 +1651,59 @@ class Garden {
     }
     g.fillStyle = this._vg; g.fillRect(0, 0, W, H);
   }
+  // ---------- bloom ripple: feather-edged crimson mist pulses behind the type ----------
+  spawnPulse(x, y, kind) {
+    if (this.reduce || !this.bloom) return;
+    const tap = kind === 'tap', P = this.pulses || (this.pulses = []);
+    P.push({ x, y, t: 0,
+      dur: tap ? 900 + Math.random() * 400 : 760 + Math.random() * 340,
+      r0: tap ? 10 : 6, r1: tap ? 90 + Math.random() * 50 : 34 + Math.random() * 26,
+      peak: tap ? 0.10 + Math.random() * 0.04 : 0.06 + Math.random() * 0.02 });
+    while (P.length > 8) P.shift(); // a small fixed pool: the oldest pulse gives way
+  }
+  advancePulses(dt) {
+    const P = this.pulses; if (!P || !P.length) return;
+    for (let i = P.length - 1; i >= 0; i--) { P[i].t += dt; if (P[i].t >= P[i].dur) P.splice(i, 1); }
+  }
+  drawPulses(g) {
+    const P = this.pulses; if (!P || !P.length) return;
+    g.save();
+    for (const p of P) {
+      const u = Math.max(0, Math.min(1, p.t / p.dur)), e = 1 - Math.pow(1 - u, 3), R = p.r0 + (p.r1 - p.r0) * e;
+      const a = p.peak * (1 - u) * (1 - u);
+      if (a <= 0.001) continue;
+      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+      gr.addColorStop(0, `rgba(184,29,58,${a.toFixed(4)})`);
+      gr.addColorStop(0.45, `rgba(96,22,52,${(a * 0.45).toFixed(4)})`);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, R, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+  // a gentle mist pulse blooms behind each newly typed letter (throttled, so fast typing stays calm)
+  bloomForLetters(now) {
+    if (this.reduce || !this.bloom) return;
+    const L = this.letters; if (!L || !L.length) return;
+    for (let i = L.length - 1; i >= 0 && i >= L.length - 8; i--) {
+      const l = L[i];
+      if (l._pulsed || l.ch === ' ' || l.ch === '\n' || l.birth == null || l.tx == null) continue;
+      if (now - l.birth > 140) { l._pulsed = true; continue; }
+      if (now - this._pulseAt < 110) return;
+      l._pulsed = true; this._pulseAt = now;
+      this.spawnPulse(l.tx, l.ty - this.St * 0.4 - (this.flow ? this.scroll : 0), 'bloom');
+    }
+  }
   paint(now, caret) {
     const g = this.g, d = this.dpr;
     g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, this.W, this.H);
     const B = this.backend(g), st = this.mainState();
+    // soft bloom pulses sit behind the type, and live-only, so still exports stay clean and the serif stays razor-sharp
+    if (caret === true) { this.bloomForLetters(now); this.drawPulses(g); }
+    // flowing text is clipped to the readable band, so lines never bleed under the pills or toolbar
+    const clip = this.flow;
+    if (clip) { g.save(); g.beginPath(); const top = Math.max(0, this.bandTop - 8); g.rect(0, top, this.W, Math.max(1, this.bandTop + this.bandH - top)); g.clip(); }
     this.render(B, now, st);
     this.drawFlies(B, now, st.C);
-    if (caret) this.atmos(g, B, now, st.C);
     if (caret && this.gifts.length) {
       const LIFE = 60000; this.gifts = this.gifts.filter(gf => now - gf.t0 < LIFE);
       for (const gf of this.gifts) {
@@ -928,17 +1713,27 @@ class Garden {
       }
       g.globalAlpha = 1;
     }
+    if (clip) g.restore();
+    if (caret) this.atmos(g, B, now, st.C);
     if (caret === true) { // hidden in stills ('frozen' keeps petals + vignette but never the caret)
       const S = this.Sd, on = now - this.lastKey < 500 || Math.floor(now / 530) % 2 === 0, hf = this.eo((now - this.t0) / 600);
       if (on && hf > 0) { const h = 0.8 * S * hf, w = Math.max(2, S * 0.03); B.rect(this.cx - w / 2, this.cy - h / 2, w, h, st.C.text); }
     }
   }
   render(B, now, st) {
-    const S = st.S, L = st.letters, act = L.filter(l => !l.dead), sp = st.speed || 1;
+    const S = st.S, L = st.letters, sp = st.speed || 1;
+    // grow decorations lazily for the letters about to be drawn; the live view spreads them over a budget of ~56 letters
+    // on screen, while a poster passes 0 to leave every letter in full bloom
+    let decoCount = 0;
+    for (const l of L) if (!l.dead && l.ch !== ' ' && l.ch !== '\n') decoCount++;
+    const budget = st.decoBudget == null ? 56 : st.decoBudget;
+    const stride = budget > 0 ? Math.max(1, Math.ceil(decoCount / budget)) : 1;
+    for (const l of L) if (!l.dead) this.ensure(l, stride);
     this.cc = st.C; this._now = now; if (st.face) this.perch = [];
     if (st.face && !this.frozen) for (const l of L) {
+      if (l.dead || l.ch === ' ' || l.ch === '\n') continue;
       let tx = 0, ty = 0;
-      const A = !l.dead && l.ch !== ' ' ? this.near(l.x, l.y - S * 0.6) : null;
+      const A = this.near(l.x, l.y - S * 0.6);
       if (A) {
         const dx = A[0] - l.x, dy = A[1] - (l.y - S * 0.6), d = Math.hypot(dx, dy), reach = Math.max(260, S * 3.2);
         if (d < reach && d > 1) { const w = 1 - d / reach, s = w * w * (3 - 2 * w); tx = dx / d * s; ty = dy / d * s; }
@@ -950,13 +1745,12 @@ class Garden {
     const kd = l => l.dead ? 1 - this.eo((now - l.dead) / st.wither) : 1;
     const draw = layer => {
       for (const l of L) {
-        if (l.ch === ' ' || !l.els) continue;
+        if (l.ch === ' ' || l.ch === '\n' || !l.els) continue;
         const age = (now - l.birth) * sp, kk = kd(l);
         const each = e => { if (e.t === 'stem') this.drawStem(B, e, l, age, kk, st, f, amp, layer); else if (e.layer === layer) this.drawEl(B, e, l, age, kk, st, f, amp); };
         l.els.forEach(each);
         if (l.endEls) l.endEls.forEach(each);
-        const i = act.indexOf(l), nx = i >= 0 ? act[i + 1] : null;
-        if (l.tend && (l.dead || !nx || nx.ch === ' ')) {
+        if (l.tend && l.tend.length && (l.dead || l.isWordEnd)) {
           let fr = this.eo(((now - l.tb) * sp - 150) / 450);
           if (l.cut != null) fr *= 1 - this.eo((now - l.cut) * sp / 150) * Math.min(0.85, st.recoil / (0.6 * S));
           for (const e of l.tend) this.drawStem(B, e, l, age, kk, st, f, amp, layer, fr * (st.stage ? 1 : kk));
@@ -964,7 +1758,7 @@ class Garden {
       }
     };
     draw(0);
-    for (const l of L) if (l.ch !== ' ' && (st.textAll || !l.dead)) {
+    for (const l of L) if (l.ch !== ' ' && l.ch !== '\n' && (st.textAll || !l.dead)) {
       const ip = st.ink && l.birth != null ? (now - l.birth) / st.ink : 1;
       B.text(l.ch, l.x, l.y, S, st.C.text, ip < 1 ? { p: Math.max(0, ip), r: ((l.id * 0.618) % 1 - 0.5) * 0.06 } : null);
     }
@@ -1055,38 +1849,99 @@ class Garden {
 
   // ---------- poster ----------
   preset() { return this.PRESETS.find(p => p.id === this.state.preset) || this.PRESETS[0]; }
+  // loop length (20 s – 2 min) split into whole passes of the authored motion, so the wrap is always seamless;
+  // the speed follows from it: pace is the authored pace times the fraction of the loop one pass takes
+  posterPace(D0) {
+    const sec = Math.max(20, Math.min(120, Number(this.state.loop) || 30));
+    const loop = sec * 1000;
+    const passes = Math.max(1, Math.min(8, Math.round(Number(this.state.pspeed) || 1)));
+    const unit = loop / passes;
+    return { loop, passes, unit, pace: D0 / unit };
+  }
+  fmtLoop(ms) {
+    const s = Math.round(ms / 100) / 10, m = Math.floor(s / 60), r = s - m * 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  fmtPace(f) { return (Math.round(f * 100) / 100) + '×'; }
   buildPoster() {
     if (!this.g) return;
-    const s = this.state, pr = this.preset(), text = (s.text || '').slice(0, 40) || ' ';
+    const s = this.state, pr = this.preset(), R = this.ratio();
+    const W = R.w, H = R.h, B = Math.min(W, H), maxW = W * 0.8, LH = 2.1;
+    // the sheet composes whatever is typable: no character cut, no minimum type size and no decoration budget —
+    // the type scales down as far as the text needs so every character and its whole garden fit the chosen ratio
+    const dryTop = H * 0.09, dryBottom = H - H * 0.09, dryH = Math.max(H * 0.2, dryBottom - dryTop);
+    const raw = this.replayText(s.text || '');
+    const full = Array.from(charStream(raw.trim() ? raw : ' '));
+    const note = this.$('pnote');
+    if (note) note.textContent = '';
     this.rand = this.rng(s.seed * 7919 + 1);
-    const L = []; let prev = null, uid = 1;
-    for (const ch of text) {
-      if (ch === ' ') { const sp = { ch: ' ', id: 9000 + uid++, els: [] }; L.push(sp); prev = sp; continue; }
-      const same = prev && prev.ch !== ' ';
-      const l = { ch, id: 9000 + uid++, ws: same ? prev.ws : Math.floor(this.rand() * 1e9), wi: same ? prev.wi + 1 : 0, prev: same ? prev : null };
-      this.gen(l); L.push(l); prev = l;
+    const mk = chars => {
+      const L = []; let prev = null, uid = 1;
+      for (const ch of chars) {
+        if (ch === ' ' || ch === '\n') { const sp = { ch, id: 9000 + uid++, els: [] }; L.push(sp); prev = sp; continue; }
+        const same = prev && prev.ch !== ' ' && prev.ch !== '\n';
+        const l = { ch, id: 9000 + uid++, ws: same ? prev.ws : Math.floor(this.rand() * 1e9), wi: same ? prev.wi + 1 : 0, prev: same ? prev : null,
+          gs: Math.floor(this.rand() * 1e6), ts: Math.floor(this.rand() * 1e6), els: undefined, endEls: null };
+        L.push(l); prev = l;
+      }
+      return L;
+    };
+    const wrapFor = (L, S) => this.wrapRows(L, maxW, S, null, 0).rows;
+    let L = null, S = 0, rows = null;
+    if (!full.some(ch => ch === '\n')) {
+      let unit = 0; for (const ch of full) unit += this.mw(ch);
+      if (unit * B * 0.28 <= maxW) { S = B * 0.28; L = mk(full); rows = [L]; }
     }
+    if (!rows) {
+      const Lall = mk(full);
+      // geometric search from a hairline size upward: the whole text always fits, so there is no truncation path
+      let lo = Math.max(1, B * 0.001), hi = Math.max(lo, B * 0.15);
+      for (let k = 0; k < 26; k++) {
+        const mid = Math.sqrt(lo * hi), rs = wrapFor(Lall, mid);
+        if (rs.length * LH * mid <= dryH) lo = mid; else hi = mid;
+      }
+      S = lo; L = Lall; rows = wrapFor(Lall, S);
+    }
+
     const n = L.length;
-    const step = pr.id === 'grow' ? Math.min(110, 3000 / n) : pr.id === 'typed' ? Math.min(85, 3600 / n) : 0;
-    const off = pr.id === 'grow' ? 200 : pr.id === 'typed' ? 300 : 0;
-    L.forEach((l, i) => { l.b = off + i * step; });
-    if (pr.id === 'scatter') { const r = this.rng(s.seed * 31 + 5); L.forEach(l => { l.b = 150 + r() * 2400; }); }
-    const wd = Math.min(60, 900 / n);
+    // authored timing, never compressed: the pass stretches so every letter is born, blooms and withers in full
+    let T = pr.T;
+    if (pr.id === 'grow' || pr.id === 'typed') {
+      const step = pr.id === 'grow' ? 110 : 85, off = pr.id === 'grow' ? 200 : 300;
+      L.forEach((l, i) => { l.b = off + i * step; });
+      const endBorn = off + Math.max(0, n - 1) * step;
+      const dBase = Math.max(4200, endBorn + 600);
+      L.forEach((l, i) => { l.d = dBase + (n - 1 - i) * 60; });
+      T = Math.max(pr.T, dBase + Math.max(0, n - 1) * 60 + 1000);
+    } else if (pr.id === 'scatter') {
+      const r = this.rng(s.seed * 31 + 5);
+      L.forEach((l, i) => { l.b = 150 + r() * 2400; l.d = 4700 + i * 8; });
+      T = Math.max(pr.T, 4700 + Math.max(0, n - 1) * 8 + 1000);
+    } else {
+      L.forEach(l => { l.b = 0; l.d = 0; });
+    }
     L.forEach((l, i) => {
-      l.d = pr.id === 'scatter' ? 4700 + i * 8 : 4200 + (n - 1 - i) * wd;
       const nx = L[i + 1];
-      l.cutRel = null;
-      if (pr.id !== 'scatter' && l.ch !== ' ' && nx && nx.ch === ' ') { l.cutRel = Math.max(30, nx.b - l.b); this.genEnd(l, l.cutRel); }
+      l.isWordEnd = !nx || nx.ch === ' ' || nx.ch === '\n';
+      l.cut = null; l.cutRel = null;
+      if (pr.id !== 'scatter' && l.ch !== ' ' && l.ch !== '\n' && nx && (nx.ch === ' ' || nx.ch === '\n')) {
+        l.cutRel = Math.max(0, nx.b - l.b);
+        if (l.es == null) l.es = Math.floor(this.rand() * 1e6);
+      }
+      if (l.ch !== ' ' && l.ch !== '\n') this.ensure(l, 1); // every letter grows its whole garden
     });
     this.rand = Math.random;
-    const res = this.layoutCore(L, 1080, 1080, false);
-    // fit the whole garden (not just the type) inside a 6% margin
-    let S = res.S, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    const addP = (l, x, y, r) => { const X = l.tx + x * S, Y = l.ty + y * S, R = (r || 0) * S; x0 = Math.min(x0, X - R); x1 = Math.max(x1, X + R); y0 = Math.min(y0, Y - R); y1 = Math.max(y1, Y + R); };
+
+    const cy = rows.length > 1 ? (dryTop + dryBottom) / 2 : H / 2, lh = LH * S;
+    this.placeRows(rows, S, W, k => (rows.length > 1 ? cy + (k - (rows.length - 1) / 2) * lh : H / 2) + 0.33 * S);
+
+    // fit the whole garden (not just the type) inside a 6% margin of the sheet
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const addP = (l, x, y, r) => { const X = l.tx + x * S, Y = l.ty + y * S, Rr = (r || 0) * S; x0 = Math.min(x0, X - Rr); x1 = Math.max(x1, X + Rr); y0 = Math.min(y0, Y - Rr); y1 = Math.max(y1, Y + Rr); };
     for (const l of L) {
-      if (l.ch === ' ') continue;
+      if (l.ch === ' ' || l.ch === '\n') continue;
       addP(l, -l.tw / S / 2, -0.75); addP(l, l.tw / S / 2, 0.1);
-      const all = [...l.els, ...(l.endEls || [])];
+      const all = (l.els || []).concat(l.endEls || []);
       for (const e of all) {
         if (e.t === 'stem') e.pts.forEach(q => addP(l, q[0], q[1], 0.02));
         else if (e.t === 'leaf') addP(l, e.x, e.y, e.L);
@@ -1095,18 +1950,19 @@ class Garden {
     }
     // centre on the type itself; shrink just enough for the garden to clear the margins on every side
     let tx0 = 1e9, tx1 = -1e9, ty0 = 1e9, ty1 = -1e9;
-    for (const l of L) if (l.ch !== ' ') { tx0 = Math.min(tx0, l.tx - l.tw / 2); tx1 = Math.max(tx1, l.tx + l.tw / 2); ty0 = Math.min(ty0, l.ty - 0.72 * S); ty1 = Math.max(ty1, l.ty); }
-    const Z = 1080, half = Z * 0.44, bcx = (tx0 + tx1) / 2, bcy = (ty0 + ty1) / 2;
-    const k = Math.min(1.25, half / Math.max(1, bcx - x0, x1 - bcx), half / Math.max(1, bcy - y0, y1 - bcy));
-    L.forEach(l => { l.tx = Z / 2 + (l.tx - bcx) * k; l.ty = Z / 2 + (l.ty - bcy) * k; l.tw *= k; l.x = l.tx; l.y = l.ty; });
-    this.P = { letters: L, S: S * k, T: pr.T, preset: pr.id };
-    this.pt0 = performance.now();
+    for (const l of L) if (l.ch !== ' ' && l.ch !== '\n') { tx0 = Math.min(tx0, l.tx - l.tw / 2); tx1 = Math.max(tx1, l.tx + l.tw / 2); ty0 = Math.min(ty0, l.ty - 0.72 * S); ty1 = Math.max(ty1, l.ty); }
+    const halfW = W / 2 - W * 0.06, halfH = H / 2 - H * 0.06, bcx = (tx0 + tx1) / 2, bcy = (ty0 + ty1) / 2;
+    const k = Math.min(1.25, halfW / Math.max(1, bcx - x0, x1 - bcx), halfH / Math.max(1, bcy - y0, y1 - bcy));
+    L.forEach(l => { l.tx = W / 2 + (l.tx - bcx) * k; l.ty = H / 2 + (l.ty - bcy) * k; l.tw *= k; l.x = l.tx; l.y = l.ty; });
+    this.posterT = T;
+    this.P = { letters: L, S: S * k, T, preset: pr.id, W, H };
+    this.pt0 = performance.now(); this._pDur = 0; this._pLast = 0;
   }
   posterFly(B, tt, P, C) {
     const ps = this.perch.slice().sort((a, b) => a.x - b.x);
     if (!ps.length) return;
     const p1 = ps[Math.floor(ps.length * 0.25)], p2 = ps[Math.min(ps.length - 1, Math.floor(ps.length * 0.75))];
-    const A = [-80, 300], s1 = [p1.x, p1.y - p1.R * 0.55], s2 = [p2.x, p2.y - p2.R * 0.55], E = [1160, 260];
+    const A = [-80, P.H * 0.28], s1 = [p1.x, p1.y - p1.R * 0.55], s2 = [p2.x, p2.y - p2.R * 0.55], E = [P.W + 80, P.H * 0.24];
     const sz = Math.max(12, P.S * 0.09), t = tt / 1000, eo = v => this.eo(Math.max(0, Math.min(1, v)));
     const leg = (a, b, u, lift) => { const e = eo(u); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e - Math.sin(e * Math.PI) * lift]; };
     let p, flying = true, vx = 0;
@@ -1122,37 +1978,41 @@ class Garden {
   }
   posterDraw(g, t) {
     const P = this.P; if (!P) return;
-    const Z = 1080, pc = this.pal();
+    const W = P.W, H = P.H, pc = this.pal();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = pc.bg; g.fillRect(0, 0, Z, Z);
-    const tt = ((t % P.T) + P.T) % P.T, L = P.letters, B = this.backend(g);
-    const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true };
+    g.fillStyle = pc.bg; g.fillRect(0, 0, W, H);
+    // the loop holds whole passes; ts is the time inside one pass on the preset's authored timeline (0 … P.T)
+    const { loop, unit } = this.posterPace(P.T);
+    const tt = ((t % loop) + loop) % loop, ts = (tt % unit) * (P.T / unit), L = P.letters, B = this.backend(g);
+    // decoBudget 0: every letter keeps its whole garden in the poster
+    const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true, decoBudget: 0 };
     L.forEach(l => { l.x = l.tx; l.y = l.ty; l.dead = null; });
     const set = base => L.forEach(l => { l.birth = base + l.b; l.tb = l.birth; l.cut = l.cutRel != null ? l.birth + l.cutRel : null; });
     if (P.preset === 'breathe') {
       set(-1e5);
-      const ph = tt / P.T * Math.PI * 2, S = P.S;
+      const ph = ts / P.T * Math.PI * 2, S = P.S;
       st.warp = (x, y, l) => { const h = Math.max(0, (l.y - y) / S); return [x + Math.sin(ph + l.x * 0.004 + h * 1.1) * S * 0.03 * h, y + Math.cos(ph + x * 0.003) * S * 0.008 * h]; };
       st.rotw = e => Math.sin(ph + e.id * 0.7) * 0.12;
-    } else if (P.preset === 'grow' || P.preset === 'scatter') {
+    } else if (P.preset === 'grow' || P.preset === 'scatter' || P.preset === 'typed') {
       set(0);
-      L.forEach(l => { if (tt >= l.d) l.dead = l.d; });
+      L.forEach(l => { if (ts >= l.d) l.dead = l.d; });
+      if (P.preset === 'typed') { st.letters = L.filter(l => ts >= l.birth); st.textAll = false; }
     } else if (P.preset === 'wind') {
       set(-1e5);
-      const S = P.S, u = tt / P.T, front = -0.35 + u * 1.9;
+      const S = P.S, u = ts / P.T, front = -0.35 + u * 1.9;
       st.warp = (x, y, l) => {
-        const hh = Math.max(0, (l.y - y) / S), d = l.x / 1080 - front;
+        const hh = Math.max(0, (l.y - y) / S), d = l.x / W - front;
         const g = d < 0 ? Math.exp(d * 2.2) * Math.cos(-d * 9) : Math.exp(-d * d * 30);
-        const idle = Math.sin(tt / 1000 * 1.6 + l.x * 0.01) * 0.012;
+        const idle = Math.sin(ts / 1000 * 1.6 + l.x * 0.01) * 0.012;
         return [x + (g * 0.13 + idle) * S * hh * hh * 0.6 + (g * 0.13 + idle) * S * hh * 0.4, y + Math.abs(g) * 0.02 * S * hh];
       };
-      st.rotw = e => { const d = e.x / 1080 - front; return (d < 0 ? Math.exp(d * 2.2) * Math.cos(-d * 9) : Math.exp(-d * d * 30)) * 0.35; };
+      st.rotw = e => { const d = e.x / W - front; return (d < 0 ? Math.exp(d * 2.2) * Math.cos(-d * 9) : Math.exp(-d * d * 30)) * 0.35; };
     } else if (P.preset === 'reach') {
       set(-1e5);
-      const S = P.S, ph = tt / P.T * Math.PI * 2, lx = 540 + Math.sin(ph) * 430, ly = 540 + Math.sin(ph * 2) * 260;
+      const S = P.S, ph = ts / P.T * Math.PI * 2, lx = W / 2 + Math.sin(ph) * W * 0.4, ly = H / 2 + Math.sin(ph * 2) * H * 0.24;
       this._light = [lx, ly];
       st.warp = (x, y, l) => {
-        const dx = lx - l.x, dy = ly - (l.y - S * 0.6), d = Math.hypot(dx, dy) || 1, w = Math.max(0, 1 - d / 560), s = w * w * (3 - 2 * w);
+        const dx = lx - l.x, dy = ly - (l.y - S * 0.6), d = Math.hypot(dx, dy) || 1, w = Math.max(0, 1 - d / (Math.min(W, H) * 0.52)), s = w * w * (3 - 2 * w);
         const hh = Math.min(2.5, Math.max(0, (l.y - y) / S)), f = hh * hh * 0.5 + hh * 0.5;
         return [x + dx / d * s * S * 0.12 * f, y + dy / d * s * S * 0.06 * f];
       };
@@ -1160,25 +2020,20 @@ class Garden {
     } else if (P.preset === 'visit') {
       set(-1e5);
       st.perchOn = true; this.perch = [];
-      const ph = tt / P.T * Math.PI * 2;
+      const ph = ts / P.T * Math.PI * 2;
       st.warp = (x, y, l) => { const hh = Math.max(0, (l.y - y) / P.S); return [x + Math.sin(ph + l.x * 0.004 + hh) * P.S * 0.015 * hh, y]; };
-    } else {
-      if (tt >= 4400) return;
-      set(0);
-      st.letters = L.filter(l => tt >= l.birth);
-      st.textAll = false;
     }
-    this.render(B, tt, st);
+    this.render(B, ts, st);
     if (P.preset === 'reach') {
       const [lx, ly] = this._light, r = P.S * 0.09, pts = [];
       for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; pts.push([lx + Math.cos(a) * r, ly + Math.sin(a) * r]); }
       B.fill(pts, st.C.line);
     }
-    if (P.preset === 'visit') this.posterFly(B, tt, P, st.C);
+    if (P.preset === 'visit') this.posterFly(B, ts, P, st.C);
     if (P.preset === 'typed') {
-      const born = st.letters, last = born[born.length - 1], S = P.S;
-      if (Math.floor(tt / 400) % 2 === 0 || (last && tt - last.birth < 300)) {
-        const x = last ? last.tx + last.tw / 2 + 0.07 * S : 540, y = last ? last.ty - 0.33 * S : 540, w = Math.max(2, S * 0.03), h = 0.8 * S;
+      const alive = st.letters.filter(l => !l.dead && ts >= l.birth), last = alive[alive.length - 1], S = P.S;
+      if (last && (Math.floor(ts / 400) % 2 === 0 || ts - last.birth < 300)) {
+        const x = last.tx + last.tw / 2 + 0.07 * S, y = last.ty - 0.33 * S, w = Math.max(2, S * 0.03), h = 0.8 * S;
         B.rect(x - w / 2, y - h / 2, w, h, st.C.text);
       }
     }
@@ -1196,9 +2051,46 @@ class Garden {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
-  savePNG() {
+  savePNG(full) {
+    if (full && this.canScroll()) { this.saveFullPNG(); return; }
     this.paint(performance.now(), false);
     this.cv.toBlob(b => b && this.dl(b, 'rosemorie.png'));
+  }
+  // whole-poem PNG: a tall offscreen canvas in document coordinates, clamped gracefully to browser canvas limits
+  saveFullPNG() {
+    try {
+      const S = this.St, lh = this.lh, n = this.rows.length, padT = this.padTop, padB = this.padBottom, top = this.bandTop;
+      const cssW = this.W, cssH = padT + n * lh + padB;
+      const dpr = Math.max(1, Math.min(this.dpr || 1, 2));
+      const MAXDIM = 16384, AREA = 64e6;
+      let scale = dpr, pw = Math.ceil(cssW * scale), ph = Math.ceil(cssH * scale);
+      if (ph > MAXDIM) { scale *= MAXDIM / ph; pw = Math.ceil(cssW * scale); ph = Math.ceil(cssH * scale); }
+      if (pw * ph > AREA) { scale *= Math.sqrt(AREA / (pw * ph)); pw = Math.ceil(cssW * scale); ph = Math.ceil(cssH * scale); }
+      if (!(pw > 0 && ph > 0 && scale > 0.02)) { this.toast('Could not size the full poem image', 3000); return; }
+      const shownRows = Math.max(1, Math.min(n, Math.floor((ph / scale - padT) / lh)));
+      const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+      const g = c.getContext('2d');
+      if (!g) { this.toast('Could not build the full image', 3000); return; }
+      const now = performance.now(), live = [];
+      for (const l of this.letters) if (!l.dead) live.push(l);
+      g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, cssW, cssH);
+      for (const l of live) { l.x = l.tx; l.y = l.ty - top; }
+      const st = { letters: live, S, C: this.pal().C, boil: false, recoil: this.props.recoil, speed: 1, wither: 450, face: false, stage: true, ink: 0, textAll: true, decoBudget: 420 };
+      this.render(this.backend(g), now, st);
+      this.normalizeFlow();
+      c.toBlob(b => {
+        if (!b) { this.toast('Could not build the full image', 3000); return; }
+        this.dl(b, 'rosemorie-poem.png');
+        if (shownRows < n) this.toast(`Very long poem — saved the first ${shownRows} of ${n} lines (browser canvas limit)`, 4400);
+        else this.toast(`Full poem saved · ${n} lines`, 2600);
+      }, 'image/png');
+    } catch (e) { this.toast('Could not export the full poem', 3200); }
+  }
+  // put letters back on their document anchors after a full-document pass; the next frame re-applies the scroll offset
+  normalizeFlow() {
+    if (!this.flow) return;
+    this._recLo = null; this._recHi = null;
+    for (const l of this.letters) { if (l.tx != null && l.ty != null) { l.x = l.tx; l.y = l.ty; } }
   }
   // SVG: the garden as shapes; letters stay live text in Playfair Display
   saveSVG() {
@@ -1209,23 +2101,24 @@ class Garden {
       fill: (p, col) => { const b = pb(); this.path(b, p, true); parts.push(`<path d="${b.d}" fill="${col}"/>`); },
       stroke: (p, col, w) => { const b = pb(); this.path(b, p, false); parts.push(`<path d="${b.d}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"/>`); },
       rect: () => {},
-      text: (ch, x, y, S, col) => parts.push(`<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="${n(S)}" fill="${col}">${esc(ch)}</text>`)
+      text: (ch, x, y, S, col) => parts.push(`<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-family="Playfair Display, Noto Serif Devanagari, Georgia, serif" font-weight="700" font-size="${n(S)}" fill="${col}">${esc(ch)}</text>`)
     };
     this.render(B, performance.now(), this.mainState());
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${parts.join('')}</svg>`;
+    const body = parts.join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${body}</svg>`;
     this.dl(new Blob([svg], { type: 'image/svg+xml' }), 'rosemorie.svg');
   }
   fname() { return 'rosemorie-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
   async exportVideo() {
     if (!this.vmime || this.state.busy) { this.setS({ status: 'Video export isn’t supported in this browser — use PNG frames.' }); return; }
-    const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+    const P = this.P, R = this.ratio(), c = document.createElement('canvas'); c.width = R.w; c.height = R.h;
     const g = c.getContext('2d'), stream = c.captureStream(0), track = stream.getVideoTracks()[0];
     const rec = new MediaRecorder(stream, { mimeType: this.vmime, videoBitsPerSecond: 14e6 }), chunks = [];
     rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
     const done = new Promise(r => { rec.onstop = r; });
     this.setS({ busy: true, status: 'Recording…' });
     this.posterDraw(g, 0); rec.start();
-    const N = Math.round(P.T / 1000 * 30), wait = ms => new Promise(r => setTimeout(r, ms));
+    const N = Math.round(this.posterPace(P.T).loop / 1000 * 30), wait = ms => new Promise(r => setTimeout(r, ms));
     const t0 = performance.now();
     for (let i = 0; i < N; i++) {
       this.posterDraw(g, i * 1000 / 30);
@@ -1240,8 +2133,8 @@ class Garden {
   }
   async exportFrames() {
     if (this.state.busy) return;
-    const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
-    const g = c.getContext('2d'), N = Math.round(P.T / 1000 * 30), files = [];
+    const P = this.P, R = this.ratio(), c = document.createElement('canvas'); c.width = R.w; c.height = R.h;
+    const g = c.getContext('2d'), N = Math.round(this.posterPace(P.T).loop / 1000 * 30), files = [];
     this.setS({ busy: true, status: 'Rendering frames…' });
     for (let i = 0; i < N; i++) {
       this.posterDraw(g, i * 1000 / 30);
