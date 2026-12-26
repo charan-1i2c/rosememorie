@@ -43,6 +43,14 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 .pbtn:hover{border-color:#fff}
 .preset{text-align:left;border:1px solid #2A2A2A;color:#fff;font:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;background:transparent}
 .preset span:last-child{color:#8C8C8C;font-size:11px}
+[data-tg="panel"] .lrow{display:flex;align-items:center;gap:12px}
+[data-tg="panel"] .lrow input{flex:1;min-width:0;margin:0}
+[data-tg="panel"] .lout{color:#EDEDED;font-size:12px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+[data-tg="panel"] .lends{display:flex;justify-content:space-between;color:#6E6E6E;font-size:11px;margin-top:-6px}
+[data-tg="panel"] .note{color:#8C8C8C;font-size:11px;line-height:1.5}
+input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor:pointer}
+#pspd{width:100%}
+#pspd button{flex:1}
 .pal{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:transparent;border:1px solid #2A2A2A;color:#EDEDED;font:inherit;padding:6px 6px 8px;border-radius:12px;cursor:pointer;text-align:left}
 .pal:hover{border-color:#8C8C8C}
 .pal .chip{display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px}
@@ -147,6 +155,21 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
         <div id="presets" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
       </div>
       <div class="col">
+        <div class="lab">Loop length</div>
+        <div class="lrow">
+          <input id="ploop" data-tg="rng" type="range" min="20" max="120" step="1" value="30" aria-label="Loop length in seconds">
+          <output id="ploopv" class="lout" for="ploop">0:30</output>
+        </div>
+        <div class="lends"><span>20 s</span><span>2 min</span></div>
+        <div class="lab" style="margin-top:4px">Speed</div>
+        <div data-tg="seg" id="pspd" role="group" aria-label="Speed, passes of the motion per loop">
+          <button type="button" data-np="1" class="on" aria-pressed="true">1×</button>
+          <button type="button" data-np="2" aria-pressed="false">2×</button>
+          <button type="button" data-np="4" aria-pressed="false">4×</button>
+        </div>
+        <div id="ppace" class="note"></div>
+      </div>
+      <div class="col">
         <div class="lab">Palette</div>
         <div id="pgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
       </div>
@@ -154,6 +177,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
         <div class="lab">Export · 1080 × 1080 loop</div>
         <button class="vid" id="xvid"></button>
         <button class="fr" id="xfr">PNG frames (.zip)</button>
+        <div class="note">Video records in real time, so a loop takes its own length to export.</div>
         <div id="status" style="color:#8C8C8C;min-height:16px"></div>
       </div>
     </div>
@@ -274,15 +298,16 @@ class Garden {
     this.props = { boil: true, recoil: 20, density: 1, showHint: true };
     this.F = '"Playfair Display",Georgia,serif';
     this.SENT = String.fromCharCode(0x200b); // kept in the hidden field so Backspace on an empty field still reports
-    this.PRESETS = [
-      { id: 'breathe', label: 'Breathe', sub: 'Slow sway · 3s', T: 3000 },
-      { id: 'grow', label: 'Grow & wither', sub: 'Bloom, then back · 6s', T: 6000 },
-      { id: 'typed', label: 'Typed', sub: 'Type, cut, repeat · 5s', T: 5000 },
-      { id: 'wind', label: 'Gust', sub: 'Wind sweeps through · 4s', T: 4000 },
-      { id: 'reach', label: 'Reach', sub: 'Stems follow a light · 6s', T: 6000 },
-      { id: 'scatter', label: 'Scatter', sub: 'Random bloom, fade · 6s', T: 6000 },
-      { id: 'visit', label: 'Visitor', sub: 'Butterfly drops by · 7s', T: 7000 }
-    ];
+  // T is the authored pass length: the pace each motion was tuned at, and the timeline posterDraw replays
+  this.PRESETS = [
+  { id: 'breathe', label: 'Breathe', sub: 'Slow sway', T: 3000 },
+  { id: 'grow', label: 'Grow & wither', sub: 'Bloom, then back', T: 6000 },
+  { id: 'typed', label: 'Typed', sub: 'Type, cut, repeat', T: 5000 },
+  { id: 'wind', label: 'Gust', sub: 'Wind sweeps through', T: 4000 },
+  { id: 'reach', label: 'Reach', sub: 'Stems follow a light', T: 6000 },
+  { id: 'scatter', label: 'Scatter', sub: 'Random bloom, fade', T: 6000 },
+  { id: 'visit', label: 'Visitor', sub: 'Butterfly drops by', T: 7000 }
+  ];
     // name, background, flower, stem & leaf, flower line, type
     this.PAL = [
       ['Rose noir', '#000000', '#FF1400', '#2242B8', '#FFB4A8', '#FFFFFF', '#3D6CFF'],
@@ -296,7 +321,7 @@ class Garden {
       ['Blush', '#FAD4D8', '#C8102E', '#274690', '#FFE3E6', '#1A1A1A'],
       ['Mono', '#000000', '#F2F2F2', '#6E6E6E', '#000000', '#FFFFFF']
     ];
-    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, status: '', busy: false };
+    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, loop: 30, pspeed: 1, status: '', busy: false };
     this.$ = id => document.getElementById(id);
     this.cv = this.$('cv'); this.inp = this.$('inp'); this.pcv = this.$('pcv');
     this.init();
@@ -396,6 +421,10 @@ class Garden {
       b.addEventListener('click', () => S.upd({ preset: p.id }));
       this.$('presets').appendChild(b); return { id: p.id, b };
     });
+    this.loopIn = this.$('ploop');
+    this.loopIn.addEventListener('input', () => this.setS({ loop: Math.max(20, Math.min(120, Math.round(Number(this.loopIn.value) || 30))) }));
+    this.passBtns = Array.from(this.$('pspd').querySelectorAll('button'));
+    this.passBtns.forEach(b => b.addEventListener('click', () => this.setS({ pspeed: Number(b.getAttribute('data-np')) || 1 })));
     this.$('bpng').addEventListener('click', () => { this.savePNG(); this.refocus(); });
     this.$('bsvg').addEventListener('click', () => { this.saveSVG(); this.refocus(); });
     this.$('ptext').addEventListener('change', e => this.upd({ text: e.target.value }));
@@ -436,9 +465,18 @@ class Garden {
       this.pgBtns[i].style.borderColor = on ? '#FFFFFF' : '#2A2A2A';
     });
     this.prBtns.forEach(p => { const on = s.preset === p.id; p.b.style.background = on ? '#161616' : 'transparent'; p.b.style.borderColor = on ? '#FFFFFF' : '#2A2A2A'; });
-    this.$('info').textContent = `1:1 · ${pr.T / 1000}s loop · 30 fps`;
+    const pace = this.posterPace(pr.T);
+    this.loopIn.value = String(s.loop);
+    this.loopIn.setAttribute('aria-valuetext', this.fmtLoop(pace.loop));
+    this.$('ploopv').textContent = this.fmtLoop(pace.loop);
+    this.passBtns.forEach(b => {
+      const on = Number(b.getAttribute('data-np')) === pace.passes;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    this.$('ppace').textContent = `${pace.passes === 1 ? '1 pass' : pace.passes + ' passes'} per loop · speed ${this.fmtPace(pace.pace)}`;
+    this.$('info').textContent = `1:1 · ${this.fmtLoop(pace.loop)} loop · 30 fps`;
     if (document.activeElement !== this.$('ptext')) this.$('ptext').value = s.text;
-    this.$('xvid').textContent = this.vmime ? (s.busy ? 'Exporting…' : `Export ${this.vmime.includes('mp4') ? 'MP4' : 'WebM'} loop`) : 'Video export unavailable';
+    this.$('xvid').textContent = this.vmime ? (s.busy ? 'Exporting…' : `Export ${this.vmime.includes('mp4') ? 'MP4' : 'WebM'} loop · ${this.fmtLoop(pace.loop)}`) : 'Video export unavailable';
     this.$('xvid').disabled = s.busy; this.$('xfr').disabled = s.busy;
     this.$('status').textContent = s.status;
   }
@@ -1338,6 +1376,20 @@ class Garden {
 
   // ---------- poster ----------
   preset() { return this.PRESETS.find(p => p.id === this.state.preset) || this.PRESETS[0]; }
+  // loop length (20 s – 2 min) split into whole passes of the authored motion, so the wrap is always seamless;
+  // the speed follows from it: pace is the authored pace times the fraction of the loop one pass takes
+  posterPace(D0) {
+    const sec = Math.max(20, Math.min(120, Number(this.state.loop) || 30));
+    const loop = sec * 1000;
+    const passes = Math.max(1, Math.min(8, Math.round(Number(this.state.pspeed) || 1)));
+    const unit = loop / passes;
+    return { loop, passes, unit, pace: D0 / unit };
+  }
+  fmtLoop(ms) {
+    const s = Math.round(ms / 100) / 10, m = Math.floor(s / 60), r = s - m * 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  fmtPace(f) { return (Math.round(f * 100) / 100) + '×'; }
   buildPoster() {
     if (!this.g) return;
     const s = this.state, pr = this.preset(), text = (s.text || '').slice(0, 40) || ' ';
@@ -1408,31 +1460,33 @@ class Garden {
     const Z = 1080, pc = this.pal();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = pc.bg; g.fillRect(0, 0, Z, Z);
-    const tt = ((t % P.T) + P.T) % P.T, L = P.letters, B = this.backend(g);
+    // the loop holds whole passes; ts is the time inside one pass on the preset's authored timeline (0 … P.T)
+    const { loop, unit } = this.posterPace(P.T);
+    const tt = ((t % loop) + loop) % loop, ts = (tt % unit) * (P.T / unit), L = P.letters, B = this.backend(g);
     const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true };
     L.forEach(l => { l.x = l.tx; l.y = l.ty; l.dead = null; });
     const set = base => L.forEach(l => { l.birth = base + l.b; l.tb = l.birth; l.cut = l.cutRel != null ? l.birth + l.cutRel : null; });
     if (P.preset === 'breathe') {
       set(-1e5);
-      const ph = tt / P.T * Math.PI * 2, S = P.S;
+      const ph = ts / P.T * Math.PI * 2, S = P.S;
       st.warp = (x, y, l) => { const h = Math.max(0, (l.y - y) / S); return [x + Math.sin(ph + l.x * 0.004 + h * 1.1) * S * 0.03 * h, y + Math.cos(ph + x * 0.003) * S * 0.008 * h]; };
       st.rotw = e => Math.sin(ph + e.id * 0.7) * 0.12;
     } else if (P.preset === 'grow' || P.preset === 'scatter') {
       set(0);
-      L.forEach(l => { if (tt >= l.d) l.dead = l.d; });
+      L.forEach(l => { if (ts >= l.d) l.dead = l.d; });
     } else if (P.preset === 'wind') {
       set(-1e5);
-      const S = P.S, u = tt / P.T, front = -0.35 + u * 1.9;
+      const S = P.S, u = ts / P.T, front = -0.35 + u * 1.9;
       st.warp = (x, y, l) => {
         const hh = Math.max(0, (l.y - y) / S), d = l.x / 1080 - front;
         const g = d < 0 ? Math.exp(d * 2.2) * Math.cos(-d * 9) : Math.exp(-d * d * 30);
-        const idle = Math.sin(tt / 1000 * 1.6 + l.x * 0.01) * 0.012;
+        const idle = Math.sin(ts / 1000 * 1.6 + l.x * 0.01) * 0.012;
         return [x + (g * 0.13 + idle) * S * hh * hh * 0.6 + (g * 0.13 + idle) * S * hh * 0.4, y + Math.abs(g) * 0.02 * S * hh];
       };
       st.rotw = e => { const d = e.x / 1080 - front; return (d < 0 ? Math.exp(d * 2.2) * Math.cos(-d * 9) : Math.exp(-d * d * 30)) * 0.35; };
     } else if (P.preset === 'reach') {
       set(-1e5);
-      const S = P.S, ph = tt / P.T * Math.PI * 2, lx = 540 + Math.sin(ph) * 430, ly = 540 + Math.sin(ph * 2) * 260;
+      const S = P.S, ph = ts / P.T * Math.PI * 2, lx = 540 + Math.sin(ph) * 430, ly = 540 + Math.sin(ph * 2) * 260;
       this._light = [lx, ly];
       st.warp = (x, y, l) => {
         const dx = lx - l.x, dy = ly - (l.y - S * 0.6), d = Math.hypot(dx, dy) || 1, w = Math.max(0, 1 - d / 560), s = w * w * (3 - 2 * w);
@@ -1443,24 +1497,24 @@ class Garden {
     } else if (P.preset === 'visit') {
       set(-1e5);
       st.perchOn = true; this.perch = [];
-      const ph = tt / P.T * Math.PI * 2;
+      const ph = ts / P.T * Math.PI * 2;
       st.warp = (x, y, l) => { const hh = Math.max(0, (l.y - y) / P.S); return [x + Math.sin(ph + l.x * 0.004 + hh) * P.S * 0.015 * hh, y]; };
     } else {
-      if (tt >= 4400) return;
+      if (ts >= 4400) return;
       set(0);
-      st.letters = L.filter(l => tt >= l.birth);
+      st.letters = L.filter(l => ts >= l.birth);
       st.textAll = false;
     }
-    this.render(B, tt, st);
+    this.render(B, ts, st);
     if (P.preset === 'reach') {
       const [lx, ly] = this._light, r = P.S * 0.09, pts = [];
       for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; pts.push([lx + Math.cos(a) * r, ly + Math.sin(a) * r]); }
       B.fill(pts, st.C.line);
     }
-    if (P.preset === 'visit') this.posterFly(B, tt, P, st.C);
+    if (P.preset === 'visit') this.posterFly(B, ts, P, st.C);
     if (P.preset === 'typed') {
       const born = st.letters, last = born[born.length - 1], S = P.S;
-      if (Math.floor(tt / 400) % 2 === 0 || (last && tt - last.birth < 300)) {
+      if (Math.floor(ts / 400) % 2 === 0 || (last && ts - last.birth < 300)) {
         const x = last ? last.tx + last.tw / 2 + 0.07 * S : 540, y = last ? last.ty - 0.33 * S : 540, w = Math.max(2, S * 0.03), h = 0.8 * S;
         B.rect(x - w / 2, y - h / 2, w, h, st.C.text);
       }
@@ -1508,7 +1562,7 @@ class Garden {
     const done = new Promise(r => { rec.onstop = r; });
     this.setS({ busy: true, status: 'Recording…' });
     this.posterDraw(g, 0); rec.start();
-    const N = Math.round(P.T / 1000 * 30), wait = ms => new Promise(r => setTimeout(r, ms));
+    const N = Math.round(this.posterPace(P.T).loop / 1000 * 30), wait = ms => new Promise(r => setTimeout(r, ms));
     const t0 = performance.now();
     for (let i = 0; i < N; i++) {
       this.posterDraw(g, i * 1000 / 30);
@@ -1524,7 +1578,7 @@ class Garden {
   async exportFrames() {
     if (this.state.busy) return;
     const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
-    const g = c.getContext('2d'), N = Math.round(P.T / 1000 * 30), files = [];
+    const g = c.getContext('2d'), N = Math.round(this.posterPace(P.T).loop / 1000 * 30), files = [];
     this.setS({ busy: true, status: 'Rendering frames…' });
     for (let i = 0; i < N; i++) {
       this.posterDraw(g, i * 1000 / 30);
