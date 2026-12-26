@@ -117,7 +117,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
       <button data-tg="btn" id="bfrz">Freeze</button>
       <button data-tg="btn" id="bsav">Save</button>
       <button data-tg="btn" id="brst">Restore</button>
-      <button data-tg="btn" id="brpl" aria-label="Replay typing live">Replay</button>
+      <button data-tg="btn" id="brpl" aria-label="Replay typing live" aria-keyshortcuts="Control+Enter Meta+Enter" title="Replay typing live (Ctrl/⌘ + Enter)">Replay</button>
       <div data-tg="seg" id="rspd" role="group" aria-label="Replay speed">
         <button type="button" data-ms="130" aria-pressed="false">Slow</button>
         <button type="button" data-ms="85" class="on" aria-pressed="true">Normal</button>
@@ -356,6 +356,7 @@ class Garden {
     this.vmime = typeof MediaRecorder !== 'undefined' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
     this.buildPoster();
     this.ui();
+    this.replayUI();
     const loop = () => { requestAnimationFrame(loop); this.frame(); };
     loop();
     if (!this.touch) setTimeout(() => this.inp.focus({ preventScroll: true }), 50);
@@ -811,12 +812,16 @@ class Garden {
     if (this.state.mode !== 'type') return;
     if (this.frozen) { if (e.key === 'Escape') { e.preventDefault(); this.resume(); } return; } // frozen: only Escape resumes
     if (e.metaKey || e.ctrlKey || e.altKey) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.shiftKey ? this.saveSVG() : this.savePNG(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.shiftKey ? this.saveSVG() : this.savePNG(); return; }
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        this.replaying ? this.stopReplay(true) : this.startReplay();
+      }
       return;
     }
     if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
     if (this.replaying) {
-      if (e.key === 'Backspace' || e.key === 'Enter' || (e.key.length === 1 && !e.isComposing)) { e.preventDefault(); this.stopReplay(true); }
+      if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'Enter' || (e.key.length === 1 && !e.isComposing)) { e.preventDefault(); this.stopReplay(true); }
       return;
     }
     const now = performance.now();
@@ -851,10 +856,26 @@ class Garden {
   // ---------- Live typing replay ----------
   replayText(value) { return String(value == null ? '' : value).replace(/[\r\n\t]+/g, ' ').replace(/\u200b/g, ''); }
   replayActive() { return !!(this.replayInst && this.replayInst.playing); }
+  // Garden Memory keeps only characters and seeds, so the saved words can be replayed on an empty canvas
+  savedGardenText() {
+    try {
+      const d = JSON.parse(localStorage.getItem('rosemorie-garden-save') || 'null');
+      if (!d || !Array.isArray(d.L)) return '';
+      return this.replayText(d.L.map(l => (l && l.ch) || ' ').join('')).trim();
+    } catch (e) { return ''; }
+  }
+  sourceText() {
+    const live = this.replayText(this.liveText()).trim();
+    if (live) return { text: live, saved: false };
+    const saved = this.savedGardenText();
+    return saved ? { text: saved, saved: true } : { text: '', saved: false };
+  }
   startReplay(override, quiet) {
     if (this.state.mode !== 'type') { this.toast('Replay lives in Type mode'); return false; }
     if (this.frozen) { this.toast('Resume the garden to replay'); return false; }
-    const source = override != null ? this.replayText(override) : this.replayText(this.liveText());
+    let source, fromSaved = false;
+    if (override != null) source = this.replayText(override);
+    else { const pick = this.sourceText(); source = pick.text; fromSaved = pick.saved; }
     if (!source.trim()) { this.toast('Type something to replay'); return false; }
     if (!this.replayInst) {
       this.replayInst = new StreamReplay({
@@ -869,8 +890,8 @@ class Garden {
       });
     }
     this.replayInst.setSpeed(this.replaySpeed);
-    const ok = this.replayInst.start(override != null ? source : undefined);
-    if (ok && !quiet) this.toast('Replaying your typing');
+    const ok = this.replayInst.start(source);
+    if (ok && !quiet) this.toast(fromSaved ? 'Replaying your saved garden' : 'Replaying your typing');
     if (ok) this.refocus();
     return ok;
   }
@@ -896,8 +917,10 @@ class Garden {
   replayUI() {
     const b = this.$('brpl'); if (!b) return;
     const on = this.replayActive();
+    const saved = on ? false : this.sourceText().saved;
     b.textContent = on ? 'Stop' : 'Replay';
-    b.setAttribute('aria-label', on ? 'Stop replaying typing' : 'Replay typing live');
+    b.setAttribute('aria-label', on ? 'Stop replaying typing' : saved ? 'Replay saved garden' : 'Replay typing live');
+    b.title = on ? 'Stop replay (Esc)' : saved ? 'Replay your saved garden (Ctrl/⌘ + Enter)' : 'Replay typing live (Ctrl/⌘ + Enter)';
     if (this.speedBtns) this.speedBtns.forEach(s => {
       const cur = Number(s.getAttribute('data-ms')) === this.replaySpeed;
       s.classList.toggle('on', cur);
@@ -911,7 +934,7 @@ class Garden {
     return location.pathname.endsWith('.html') ? location.origin + location.pathname : location.origin + '/';
   }
   async copyReplayLink() {
-    const text = this.replayText(this.liveText()).trim();
+    const text = this.sourceText().text;
     if (!text) { this.toast('Type something to share'); return; }
     if (location.protocol === 'file:') { this.toast('Copy link works on the live site'); return; }
     const url = this.replayBase() + '?text=' + encodeURIComponent(text);
@@ -928,7 +951,7 @@ class Garden {
     } catch (e) { this.toast('Could not copy the link'); }
   }
   async downloadReplayHTML() {
-    const text = this.replayText(this.liveText()).trim();
+    const text = this.sourceText().text;
     if (!text) { this.toast('Type something to export'); return; }
     try {
       const res = await fetch('/type-garden.html');
