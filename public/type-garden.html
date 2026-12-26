@@ -25,12 +25,15 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 [data-tg="dot"]{width:10px;height:10px;border-radius:999px}
 [data-tg="btn"]{background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
 [data-tg="btn"]:hover{border-color:#fff;color:#fff}
+[data-tg="btn"][aria-pressed="true"]{background:#EDEDED;border-color:#EDEDED;color:#000}
+[data-tg="btn"][aria-pressed="true"]:hover{background:#fff;border-color:#fff;color:#000}
 [data-tg="seg"]{display:flex;align-items:stretch;border:1px solid #3A3A3A;border-radius:999px;overflow:hidden;flex:none}
 [data-tg="seg"] button{border:0;border-radius:0;background:transparent;color:#BDBDBD;font:inherit;font-size:12px;letter-spacing:inherit;padding:8px 10px;cursor:pointer;white-space:nowrap}
 [data-tg="seg"] button:hover{color:#fff}
 [data-tg="seg"] button.on{background:#fff;color:#000}
 [data-tg="seg"] button.on:hover{color:#000}
 [data-tg="coarse"]{display:none}
+#bars{position:absolute;left:0;right:0;bottom:0;display:none;pointer-events:none}
 @media (pointer:coarse){[data-tg="fine"]{display:none}[data-tg="coarse"]{display:inline}}
 [data-tg="poster"]{position:absolute;inset:0;display:none;grid-template-columns:minmax(280px,340px) minmax(0,1fr);background:#000;cursor:default;color:#EDEDED;font-size:12px;letter-spacing:.03em}
 [data-tg="panel"]{border-right:1px solid #1E1E1E;overflow-y:auto;overflow-x:hidden;padding:24px 22px 32px;display:flex;flex-direction:column;gap:26px;background:#0A0A0A}
@@ -111,6 +114,8 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
     <span id="mpn">♪ music</span>
   </div>
 
+  <div id="bars" aria-hidden="true"></div>
+
   <div data-tg="bar" id="bar">
     <div data-tg="hints">
       <span data-tg="fine">type to grow</span><span data-tg="coarse">tap to type</span>
@@ -122,6 +127,7 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
       <div data-tg="pal" id="barpal"></div>
       <button data-tg="btn" id="bpng">PNG</button>
       <button data-tg="btn" id="bsvg">SVG</button>
+      <button data-tg="btn" id="bwat" aria-pressed="true" title="Toggle water reflection">Water</button>
       <button data-tg="btn" id="bfrz">Freeze</button>
       <button data-tg="btn" id="bsav">Save</button>
       <button data-tg="btn" id="brst">Restore</button>
@@ -188,6 +194,9 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 <script>
 (function () {
 'use strict';
+
+// Water reflection add-on: horizon as a fraction of canvas height, opacity at the waterline, foreshortening that fits the whole mirror into the water band
+const WATER_HZ = 0.78, WATER_OPACITY = 0.32, WATER_SQUASH = (1 - WATER_HZ) / WATER_HZ;
 
 // ---------- Live typing replay: paces characters into the garden's own add() path ----------
 function* charStream(text) {
@@ -333,6 +342,13 @@ class Garden {
     this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
     this.g = this.cv.getContext('2d');
     this.fa = {}; this.mx = null; this.flies = []; this.perch = []; this.gifts = []; this.peers = new Map();
+    this.water = true; this.ripples = []; this._woff = 0;
+    const motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.reduce = !!(motion && motion.matches);
+    if (motion) {
+      const onMotion = e => { this.reduce = e.matches; if (this.reduce) this.ripples = []; };
+      if (motion.addEventListener) motion.addEventListener('change', onMotion); else if (motion.addListener) motion.addListener(onMotion);
+    }
     this.buildUI();
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -376,12 +392,13 @@ class Garden {
       }
     });
     const bootReplay = () => this.bootReplayText();
-    if (document.fonts) document.fonts.load(`700 100px ${this.F}`).then(() => { this.cache = {}; this.layout(); this.buildPoster(); bootReplay(); }).catch(bootReplay);
+    if (document.fonts) document.fonts.load(`700 100px ${this.F}`).then(() => { this.cache = {}; this.layout(); this.buildPoster(); this.syncScrim(); bootReplay(); }).catch(bootReplay);
     else bootReplay();
     this.vmime = typeof MediaRecorder !== 'undefined' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
     this.buildPoster();
     this.ui();
     this.replayUI();
+    this.waterUI();
     const loop = () => { requestAnimationFrame(loop); this.frame(); };
     loop();
     if (!this.touch) setTimeout(() => this.inp.focus({ preventScroll: true }), 50);
@@ -427,6 +444,7 @@ class Garden {
     this.passBtns.forEach(b => b.addEventListener('click', () => this.setS({ pspeed: Number(b.getAttribute('data-np')) || 1 })));
     this.$('bpng').addEventListener('click', () => { this.savePNG(); this.refocus(); });
     this.$('bsvg').addEventListener('click', () => { this.saveSVG(); this.refocus(); });
+    this.$('bwat').addEventListener('click', () => { this.water = !this.water; if (!this.water) this.ripples = []; this.waterUI(); this.refocus(); });
     this.$('ptext').addEventListener('change', e => this.upd({ text: e.target.value }));
     this.$('regrow').addEventListener('click', () => this.upd({ seed: Math.floor(Math.random() * 1e6) }));
     this.$('xvid').addEventListener('click', () => this.exportVideo());
@@ -479,6 +497,24 @@ class Garden {
     this.$('xvid').textContent = this.vmime ? (s.busy ? 'Exporting…' : `Export ${this.vmime.includes('mp4') ? 'MP4' : 'WebM'} loop · ${this.fmtLoop(pace.loop)}`) : 'Video export unavailable';
     this.$('xvid').disabled = s.busy; this.$('xfr').disabled = s.busy;
     this.$('status').textContent = s.status;
+    this.syncScrim();
+  }
+  waterUI() {
+    const b = this.$('bwat'); if (!b) return;
+    b.setAttribute('aria-pressed', this.water ? 'true' : 'false');
+  }
+  // soft palette-coloured scrim behind the bottom controls so the water reflection never fights the toolbar for legibility
+  syncScrim() {
+    const s = this.$('bars'), b = this.$('bar'); if (!s || !b) return;
+    const c = b.querySelector('[data-tg="ctrls"]'), r = b.getBoundingClientRect();
+    if (this.state.mode !== 'type' || !this.props.showHint || !c || !r.height) { s.style.display = 'none'; return; }
+    const ct = c.getBoundingClientRect().top, hz = this.H * WATER_HZ;
+    const top = Math.max(ct - 6, hz - 6), solid = Math.min(this.H, ct + 12);
+    if (solid - top < 12) { s.style.display = 'none'; return; }
+    const bg = this.pal().bg, m = /^#([0-9a-f]{6})$/i.exec(bg), rgb = m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).join(',') : '0,0,0';
+    s.style.display = 'block';
+    s.style.height = Math.ceil(this.H - top + 2) + 'px';
+    s.style.background = `linear-gradient(to top, rgba(${rgb},0.86) 0, rgba(${rgb},0.82) ${Math.round(this.H - solid)}px, rgba(${rgb},0) 100%)`;
   }
   setS(patch, cb) { Object.assign(this.state, patch); this.ui(); if (cb) cb(); }
   upd(patch) { this.setS(patch, () => this.buildPoster()); }
@@ -512,6 +548,8 @@ class Garden {
       if (l.dead != null) l.dead += d;
     }
     for (const p of (this.petals || [])) { p.t0 += d; p.ph += d * 0.002; }
+    for (const r of (this.ripples || [])) r.t0 += d;
+    this._woff = (this._woff || 0) + d;
     for (const gf of this.gifts) gf.t0 += d;
     for (const f of this.flies) f.t0 += d;
     this.$('fz').classList.remove('on');
@@ -736,6 +774,7 @@ class Garden {
     this.W = r.width; this.H = r.height; this.dpr = d;
     c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
     this.layout(true);
+    this.syncScrim();
   }
   mw(ch) {
     if (this.cache[ch] != null) return this.cache[ch];
@@ -768,21 +807,24 @@ class Garden {
     const unit = lineW(lines[0], 1);
     let S = unit > 0 ? Math.min(S0, maxW / unit) : S0;
     const multi = words.filter(w => !w.sp).length > 1;
+    // dry band above the waterline: wrapped type is sized and centred to stay comfortably clear of the horizon
+    const dryTop = H * 0.11, dryBottom = H * WATER_HZ - Math.max(10, H * 0.035), dryH = Math.max(H * 0.2, dryBottom - dryTop);
     let wrapped = multi && (S < H * 0.1 || (prevWrapped && S < H * 0.14));
     if (wrapped) {
       let lo = H * 0.03, hi = H * 0.15;
       for (let k = 0; k < 22; k++) {
         const mid = (lo + hi) / 2, ls = wrap(mid);
-        const ok = ls.every(li => lineW(li, mid) <= maxW) && ls.length * LH * mid <= H * 0.82;
+        const ok = ls.every(li => lineW(li, mid) <= maxW) && ls.length * LH * mid <= dryH;
         if (ok) lo = mid; else hi = mid;
       }
       S = lo; lines = wrap(S);
       if (lines.length < 2) wrapped = false;
     }
     const n = lines.length, lh = LH * S;
+    const cy = n > 1 ? (dryTop + dryBottom) / 2 : H / 2;
     lines.forEach((li, k) => {
       let x = W / 2 - lineW(li, S) / 2;
-      const y = H / 2 + (k - (n - 1) / 2) * lh + 0.33 * S;
+      const y = cy + (k - (n - 1) / 2) * lh + 0.33 * S;
       li.forEach(i => { const l = A[i], w = ws[i] * S; l.tx = x + w / 2; l.ty = y; l.tw = w; l.line = k; x += w; });
     });
     return { S, wrapped, n };
@@ -1213,9 +1255,14 @@ class Garden {
       const s = Math.max(5, this.Sd * 0.05);
       P.push({ x: Math.random() * W, y: -20, vx: (Math.random() - 0.5) * 0.012, vy: 0.018 + Math.random() * 0.012, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.0015, s, ph: Math.random() * 6.28, t0: now });
     }
+    const hz = H * WATER_HZ, water = !!this.water;
     for (let i = P.length - 1; i >= 0; i--) {
-      const p = P[i];
+      const p = P[i], py = p.y;
       p.x += (p.vx + Math.sin(now * 0.0009 + p.ph) * 0.01) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      if (water && py < hz && p.y >= hz) { // a petal meets the water: faint ripple, then it sinks
+        if (!this.reduce) this.spawnRipple(p.x, hz, p.s, now);
+        P.splice(i, 1); continue;
+      }
       if (p.y > H + 30) { P.splice(i, 1); continue; }
       const fl = Math.cos(now * 0.002 + p.ph), pts = [];
       for (let k = 0; k < 14; k++) {
@@ -1226,6 +1273,7 @@ class Garden {
       B.fill(pts, C.red);
     }
     g.globalAlpha = 1;
+    if (water && !this.reduce) this.drawRipples(g, now, C);
     if (!this._vg || this._vgW !== W || this._vgH !== H) {
       this._vgW = W; this._vgH = H;
       const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6);
@@ -1233,13 +1281,87 @@ class Garden {
     }
     g.fillStyle = this._vg; g.fillRect(0, 0, W, H);
   }
+  // ---------- water reflection add-on: still-water mirror below the horizon ----------
+  spawnRipple(x, y, s, now) {
+    const R = this.ripples || (this.ripples = []);
+    if (R.length > 16) R.shift();
+    R.push({ x: Math.max(14, Math.min(this.W - 14, x)), y, r: 20 + (s || 5) * 2.2, t0: now });
+  }
+  drawRipples(g, now, C) {
+    const R = this.ripples; if (!R || !R.length) return;
+    const LIFE = 2000, HZ = this.H * WATER_HZ;
+    g.save();
+    g.beginPath(); g.rect(0, HZ, this.W, this.H - HZ); g.clip(); // rings flatten against the waterline
+    g.lineCap = 'round';
+    for (let i = R.length - 1; i >= 0; i--) {
+      const r = R[i], age = now - r.t0;
+      if (age > LIFE) { R.splice(i, 1); continue; }
+      for (let j = 0; j < 3; j++) {
+        const a = (age - j * 280) / (LIFE - 560);
+        if (a <= 0 || a >= 1) continue;
+        const e = 1 - Math.pow(1 - a, 2.4), rx = r.r * (0.28 + 0.72 * e) * (1 + j * 0.4), ry = rx * 0.3;
+        g.globalAlpha = 0.3 * (1 - a) * (1 - j * 0.28);
+        g.strokeStyle = C.line;
+        g.lineWidth = Math.max(1, r.r * 0.028) * (1 - a * 0.55);
+        g.beginPath(); g.ellipse(r.x, r.y, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    g.restore();
+  }
+  // mirrors the layer above the horizon into the water below it: softly faded, slowly drifting scanlines (static when reduced motion is on)
+  waterReflect(g, src, W, H, d, now, loop) {
+    const hz = Math.round(H * WATER_HZ * d), cw = src.width, ch = src.height;
+    const refH = Math.min(Math.round(hz * WATER_SQUASH), ch - hz);
+    if (hz < 4 || refH < 4) return;
+    let rc = this._wrc, rf = this._wrf;
+    if (!rc) rc = this._wrc = document.createElement('canvas');
+    if (!rf) rf = this._wrf = document.createElement('canvas');
+    if (rc.width !== cw || rc.height !== hz) { rc.width = cw; rc.height = hz; }
+    if (rf.width !== cw || rf.height !== refH) { rf.width = cw; rf.height = refH; }
+    const rx = rc.getContext('2d'), fx = rf.getContext('2d');
+    rx.setTransform(1, 0, 0, 1, 0, 0); rx.clearRect(0, 0, cw, hz);
+    rx.drawImage(src, 0, 0, cw, hz, 0, 0, cw, hz);
+    fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = 'source-over'; fx.globalAlpha = 1;
+    fx.clearRect(0, 0, cw, refH);
+    const sx = 1 / WATER_SQUASH; // source rows per reflected row: only the garden near the waterline is mirrored, foreshortened
+    if (this.reduce) { // calm, static mirror
+      const sh = Math.min(hz, refH / WATER_SQUASH), dh = sh * WATER_SQUASH;
+      fx.save(); fx.translate(0, dh); fx.scale(1, -1);
+      fx.drawImage(rc, 0, hz - sh, cw, sh, 0, 0, cw, dh); fx.restore();
+    } else {
+      const rows = Math.max(8, Math.min(220, Math.round(refH / (d * 2))));
+      let a1, a2;
+      if (loop) { const ph = (((now % loop) + loop) % loop) / loop * Math.PI * 2; a1 = ph * 2; a2 = ph * 3 + 1.7; }
+      else { a1 = now * 0.00055; a2 = -now * 0.00038 + 1.7; }
+      for (let i = 0; i < rows; i++) {
+        const r0 = Math.floor(i * refH / rows), r1 = Math.floor((i + 1) * refH / rows), rh = r1 - r0;
+        if (rh <= 0) continue;
+        const u = (r0 + rh) / refH, dy = u * refH / d;
+        const amp = (0.0022 + 0.009 * Math.sqrt(u)) * H * d;
+        const off = (Math.sin(dy * 0.052 + a1) * 0.62 + Math.sin(dy * 0.125 + a2) * 0.38) * amp;
+        fx.drawImage(rc, 0, hz - r1 * sx, cw, rh * sx, off, r0, cw, rh);
+      }
+    }
+    fx.globalCompositeOperation = 'destination-in';
+    const fade = fx.createLinearGradient(0, 0, 0, refH);
+    fade.addColorStop(0, `rgba(0,0,0,${WATER_OPACITY})`);
+    fade.addColorStop(0.35, `rgba(0,0,0,${(WATER_OPACITY * Math.pow(0.65, 1.55)).toFixed(3)})`);
+    fade.addColorStop(0.7, `rgba(0,0,0,${(WATER_OPACITY * Math.pow(0.3, 1.55)).toFixed(3)})`);
+    fade.addColorStop(1, 'rgba(0,0,0,0)');
+    fx.fillStyle = fade; fx.fillRect(0, 0, cw, refH);
+    fx.globalCompositeOperation = 'source-over';
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = this.pal().bg; g.fillRect(0, hz, cw, ch - hz);
+    g.drawImage(rf, 0, hz);
+    g.restore();
+  }
   paint(now, caret) {
     const g = this.g, d = this.dpr;
     g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, this.W, this.H);
     const B = this.backend(g), st = this.mainState();
     this.render(B, now, st);
     this.drawFlies(B, now, st.C);
-    if (caret) this.atmos(g, B, now, st.C);
     if (caret && this.gifts.length) {
       const LIFE = 60000; this.gifts = this.gifts.filter(gf => now - gf.t0 < LIFE);
       for (const gf of this.gifts) {
@@ -1249,6 +1371,9 @@ class Garden {
       }
       g.globalAlpha = 1;
     }
+    // the mirror reads the garden before petals and the live caret are drawn, so neither ever reflects
+    if (this.water) this.waterReflect(g, this.cv, this.W, this.H, d, now - (this._woff || 0));
+    if (caret) this.atmos(g, B, now, st.C);
     if (caret === true) { // hidden in stills ('frozen' keeps petals + vignette but never the caret)
       const S = this.Sd, on = now - this.lastKey < 500 || Math.floor(now / 530) % 2 === 0, hf = this.eo((now - this.t0) / 600);
       if (on && hf > 0) { const h = 0.8 * S * hf, w = Math.max(2, S * 0.03); B.rect(this.cx - w / 2, this.cy - h / 2, w, h, st.C.text); }
@@ -1512,6 +1637,8 @@ class Garden {
       B.fill(pts, st.C.line);
     }
     if (P.preset === 'visit') this.posterFly(B, ts, P, st.C);
+    // still-water reflection shares the loop timeline so the exported video loops seamlessly
+    if (this.water) this.waterReflect(g, g.canvas, Z, Z, 1, tt, loop);
     if (P.preset === 'typed') {
       const born = st.letters, last = born[born.length - 1], S = P.S;
       if (Math.floor(ts / 400) % 2 === 0 || (last && ts - last.birth < 300)) {
@@ -1549,7 +1676,16 @@ class Garden {
       text: (ch, x, y, S, col) => parts.push(`<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="${n(S)}" fill="${col}">${esc(ch)}</text>`)
     };
     this.render(B, performance.now(), this.mainState());
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${parts.join('')}</svg>`;
+    let body = parts.join('');
+    if (this.water) {
+      // clean vertical mirror: the dry garden clipped at the horizon, plus a flipped copy faded by a gradient mask
+      const Wd = n(this.W), hz = n(this.H * WATER_HZ), refH = n(Math.min(this.H * WATER_HZ * WATER_SQUASH, this.H * (1 - WATER_HZ)));
+      const o1 = WATER_OPACITY, o2 = +(WATER_OPACITY * Math.pow(0.65, 1.55)).toFixed(3), o3 = +(WATER_OPACITY * Math.pow(0.3, 1.55)).toFixed(3);
+      body = `<defs><clipPath id="tg-dry"><rect x="0" y="0" width="${Wd}" height="${hz}"/></clipPath><linearGradient id="tg-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${o1}"/><stop offset="0.35" stop-color="#fff" stop-opacity="${o2}"/><stop offset="0.7" stop-color="#fff" stop-opacity="${o3}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="tg-mirror" maskUnits="userSpaceOnUse" x="0" y="${hz}" width="${Wd}" height="${refH}"><rect x="0" y="${hz}" width="${Wd}" height="${refH}" fill="url(#tg-fade)"/></mask></defs>`
+        + `<g mask="url(#tg-mirror)"><g transform="translate(0 ${n((1 + WATER_SQUASH) * this.H * WATER_HZ)}) scale(1 ${-WATER_SQUASH})">${body}</g></g>`
+        + `<g clip-path="url(#tg-dry)">${body}</g>`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${body}</svg>`;
     this.dl(new Blob([svg], { type: 'image/svg+xml' }), 'rosemorie.svg');
   }
   fname() { return 'rosemorie-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
