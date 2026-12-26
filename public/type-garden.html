@@ -90,7 +90,7 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 #mp #mpn{max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px 0 6px;color:#8C8C8C;transition:color .3s}
 #mp.on #mpn{color:#EDEDED}
 #mp.off{display:none}
-@media (max-width:600px){#mp #mpn{max-width:calc(100vw - 190px)}}
+@media (max-width:600px){#mp{max-width:calc(100vw - 187px)}#mp #mpn{max-width:calc(100vw - 301px)}}
 /* Phase 3: Poster Freeze overlay + toast */
 [data-tg="fz"]{position:absolute;left:50%;transform:translateX(-50%) translateY(6px);bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid #2A2A2A;border-radius:999px;background:rgba(10,10,10,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;letter-spacing:.04em;color:#8C8C8C;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 [data-tg="fz"].on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
@@ -895,7 +895,9 @@ class Garden {
       }
       i = j;
     }
-    rows.push(row);
+    // a text that ends without a newline has no empty row after it; an incremental pass that consumed
+    // nothing might still be holding an emptied last row
+    if (row.length || !rows.length || i === 0 || (i > 0 && A[i - 1] && A[i - 1].ch === '\n')) rows.push(row);
     return { rows, kept };
   }
   // sets tx/ty/tw/line for each row; newline letters sit at the start of the following line so the caret lands there
@@ -986,16 +988,17 @@ class Garden {
     const flowHz = Math.min(H - 8, waterBand ? barTop - 14 - Math.min(28, waterBand * 0.45) : bandBottom + 8);
     const padTop = lh * 0.5, padBottom = lh * 0.8;
 
-    // incremental wrap: reuse earlier rows when the text only grew at the end
+    // incremental wrap: greedy wrapping leaves every row final except the last two (the last row can
+    // grow, and shrinking it can pull its words back up a row), so reflow just those whenever the
+    // earlier rows still line up with the text
     let reuse = null, reuseFrom = 0;
     const cache = this._wrap;
-    if (cache && cache.maxW === maxW && cache.S === S && cache.rows && cache.rows.length) {
-      const r0 = cache.rows, lr = r0[r0.length - 1];
-      if (lr && lr.length) {
-        const idx = A.indexOf(lr[0]);
-        const pr = r0.length > 1 ? r0[r0.length - 2] : null;
-        if (idx >= 0 && (!pr || !pr.length || A[idx - 1] === pr[pr.length - 1])) { reuse = r0; reuseFrom = idx; }
-      }
+    if (cache && cache.maxW === maxW && cache.S === S && cache.rows && cache.rows.length >= 2) {
+      const r0 = cache.rows, keepN = r0.length - 2;
+      let i0 = 0; for (let r = 0; r < keepN; r++) i0 += r0[r].length;
+      const prev = keepN > 0 ? r0[keepN - 1] : null;
+      const aligned = i0 <= A.length && (!prev || !prev.length || (i0 > 0 && A[i0 - 1] === prev[prev.length - 1]));
+      if (aligned) { reuse = r0.slice(0, keepN); reuse.push([]); reuseFrom = i0; }
     }
     const wr = this.wrapRows(A, maxW, S, reuse, reuseFrom);
     const rows = wr.rows, kept = wr.kept, n = rows.length;
