@@ -18,13 +18,18 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 [data-tg="modes"] button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer}
 [data-tg="bar"]{position:absolute;left:calc(24px + env(safe-area-inset-left));right:calc(24px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.04em;opacity:.6}
 [data-tg="hints"]{display:flex;gap:20px;flex-wrap:wrap}
-[data-tg="ctrls"]{display:flex;gap:8px;align-items:center}
+[data-tg="ctrls"]{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 [data-tg="pal"]{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid #3A3A3A;border-radius:999px}
 [data-tg="sw"]{width:22px;height:22px;padding:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 [data-tg="sw"]:hover{transform:scale(1.15)!important}
 [data-tg="dot"]{width:10px;height:10px;border-radius:999px}
-[data-tg="btn"]{background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}
+[data-tg="btn"]{background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
 [data-tg="btn"]:hover{border-color:#fff;color:#fff}
+[data-tg="seg"]{display:flex;align-items:stretch;border:1px solid #3A3A3A;border-radius:999px;overflow:hidden;flex:none}
+[data-tg="seg"] button{border:0;border-radius:0;background:transparent;color:#BDBDBD;font:inherit;font-size:12px;letter-spacing:inherit;padding:8px 10px;cursor:pointer;white-space:nowrap}
+[data-tg="seg"] button:hover{color:#fff}
+[data-tg="seg"] button.on{background:#fff;color:#000}
+[data-tg="seg"] button.on:hover{color:#000}
 [data-tg="coarse"]{display:none}
 @media (pointer:coarse){[data-tg="fine"]{display:none}[data-tg="coarse"]{display:inline}}
 [data-tg="poster"]{position:absolute;inset:0;display:none;grid-template-columns:minmax(280px,340px) minmax(0,1fr);background:#000;cursor:default;color:#EDEDED;font-size:12px;letter-spacing:.03em}
@@ -57,6 +62,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
   [data-tg="sw"]{--sw:clamp(13px,calc((100vw - 183px) / 10),22px);width:var(--sw)!important;height:var(--sw)!important}
   [data-tg="dot"]{width:calc(var(--sw) * .46)!important;height:calc(var(--sw) * .46)!important}
   [data-tg="btn"]{padding:7px 11px}
+  [data-tg="seg"] button{padding:7px 8px}
 }
 @media (max-width:720px){
   [data-tg="poster"]{flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -111,6 +117,14 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
       <button data-tg="btn" id="bfrz">Freeze</button>
       <button data-tg="btn" id="bsav">Save</button>
       <button data-tg="btn" id="brst">Restore</button>
+      <button data-tg="btn" id="brpl" aria-label="Replay typing live">Replay</button>
+      <div data-tg="seg" id="rspd" role="group" aria-label="Replay speed">
+        <button type="button" data-ms="130" aria-pressed="false">Slow</button>
+        <button type="button" data-ms="85" class="on" aria-pressed="true">Normal</button>
+        <button type="button" data-ms="45" aria-pressed="false">Fast</button>
+      </div>
+      <button data-tg="btn" id="blnk" aria-label="Copy link that replays this text">Copy link</button>
+      <button data-tg="btn" id="bhml" aria-label="Download standalone live replay HTML">Live HTML</button>
     </div>
   </div>
 
@@ -151,6 +165,110 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 (function () {
 'use strict';
 
+// ---------- Live typing replay: paces characters into the garden's own add() path ----------
+function* charStream(text) {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    for (const s of seg.segment(text)) yield s.segment;
+    return;
+  }
+  for (const ch of Array.from(text)) yield ch;
+}
+
+class StreamReplay {
+  constructor(o) {
+    this.speedMs = o.speedMs || 85;
+    this.getText = o.getText || (() => '');
+    this.clear = o.clear || (() => {});
+    this.onChar = o.onChar || (() => {});
+    this.onRestore = o.onRestore || (() => {});
+    this.onFinish = o.onFinish || (() => {});
+    this.onStateChange = o.onStateChange || (() => {});
+    this.useExternalLoop = !!o.useExternalLoop; // the garden's shared rAF loop calls advance(dt)
+    this.tick = this.tick.bind(this);
+    this.playing = false;
+    this.savedText = '';
+    this.reset();
+  }
+  reset() {
+    this.chars = []; this.total = 0; this.typed = 0; this.built = '';
+    this.nextDelay = 0; this.since = 0; this.done = false;
+    this.raf = 0; this.last = 0; this.startedAt = 0;
+  }
+  setSpeed(ms) { this.speedMs = Math.max(16, Number(ms) || 85); }
+  start(overrideText) {
+    if (overrideText != null) this.savedText = String(overrideText);
+    else if (!this.playing) this.savedText = String(this.getText() == null ? '' : this.getText());
+    if (!this.savedText) return false;
+    this.cancelLoop();
+    this.reset();
+    this.chars = Array.from(charStream(this.savedText));
+    this.total = this.chars.length;
+    this.playing = true;
+    this.onStateChange({ playing: true });
+    this.clear();
+    this.last = this.startedAt = performance.now();
+    if (!this.useExternalLoop) this.raf = requestAnimationFrame(this.tick);
+    return true;
+  }
+  tick(now) {
+    if (!this.playing) return;
+    const dt = Math.min(100, now - this.last);
+    this.last = now;
+    this.advance(dt);
+    if (this.playing && !this.useExternalLoop) this.raf = requestAnimationFrame(this.tick);
+  }
+  advance(dt) {
+    if (!this.playing) return;
+    this.since += Math.max(0, Math.min(100, dt));
+    let budget = 2;
+    while (this.playing && budget-- > 0 && this.since >= this.nextDelay) {
+      this.since -= this.nextDelay;
+      this.printNext();
+      if (!this.playing) return;
+      this.nextDelay = this.delayFor(this.built, this.chars[this.typed - 1] || '');
+    }
+    if (this.playing && performance.now() - this.startedAt > Math.max(4000, this.total * this.speedMs * 4)) this.finish();
+  }
+  printNext() {
+    const ch = this.chars[this.typed++];
+    if (ch == null) { this.finish(); return; }
+    this.built += ch;
+    this.onChar(ch, this.built, this.typed);
+    if (this.typed >= this.total) this.finish();
+  }
+  delayFor(built, ch) {
+    const s = this.speedMs, last = built.length ? built[built.length - 1] : '';
+    let d = s * (0.7 + Math.random() * 0.6);
+    if (ch === ',' || ch === ';' || ch === ':' || ch === '—' || ch === '–') d += s * 4.5;
+    if (ch === '.' || ch === '!' || ch === '?') d += s * 7;
+    if (last === ' ') d += s * 0.9;
+    return d;
+  }
+  finish() {
+    if (!this.playing) return;
+    this.playing = false; this.done = true; this.cancelLoop();
+    if (this.savedText && this.built !== this.savedText) {
+      this.built = this.savedText;
+      this.onRestore(this.savedText, { reason: 'finished' });
+    }
+    this.onStateChange({ playing: false, reason: 'finished' });
+    this.onFinish(this.savedText, { reason: 'finished' });
+  }
+  stop(opts) {
+    const restore = !!(opts && opts.restore);
+    const was = this.playing;
+    this.cancelLoop();
+    this.playing = false; this.done = true;
+    if (was) this.onStateChange({ playing: false, reason: 'stopped' });
+    if (restore && this.savedText) {
+      this.built = this.savedText;
+      this.onRestore(this.savedText, { reason: 'stopped' });
+    }
+  }
+  cancelLoop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+}
+
 class Garden {
   constructor() {
     this.props = { boil: true, recoil: 20, density: 1, showHint: true };
@@ -187,6 +305,7 @@ class Garden {
   init() {
     this.letters = []; this.uid = 1; this.cache = {}; this.Sd = 0; this.St = 0; this.wrapped = false;
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
+    this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
     this.g = this.cv.getContext('2d');
     this.fa = {}; this.mx = null; this.flies = []; this.perch = []; this.gifts = []; this.peers = new Map();
     this.buildUI();
@@ -231,7 +350,9 @@ class Garden {
         this.liveRose({ x: Math.round(e.clientX / this.W * 1000) / 1000, y: Math.round(e.clientY / this.H * 1000) / 1000, s: Math.floor(Math.random() * 1e6) });
       }
     });
-    if (document.fonts) document.fonts.load(`700 100px ${this.F}`).then(() => { this.cache = {}; this.layout(); this.buildPoster(); }).catch(() => {});
+    const bootReplay = () => this.bootReplayText();
+    if (document.fonts) document.fonts.load(`700 100px ${this.F}`).then(() => { this.cache = {}; this.layout(); this.buildPoster(); bootReplay(); }).catch(bootReplay);
+    else bootReplay();
     this.vmime = typeof MediaRecorder !== 'undefined' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
     this.buildPoster();
     this.ui();
@@ -246,7 +367,7 @@ class Garden {
     this.modeBtns = [['type', 'Type'], ['poster', 'Poster']].map(([id, label]) => {
       const b = document.createElement('button'); b.textContent = label;
       b.addEventListener('click', () => {
-        if (id === 'poster' && S.state.mode !== 'poster') S.upd({ mode: 'poster', text: S.liveText() || S.state.text });
+        if (id === 'poster' && S.state.mode !== 'poster') { S.stopReplay(true); S.upd({ mode: 'poster', text: S.liveText() || S.state.text }); }
         else if (id === 'type') S.setS({ mode: 'type' }, () => { S.resize(); S.inp.focus({ preventScroll: true }); });
       });
       this.$('modes').appendChild(b); return { id, b };
@@ -286,6 +407,16 @@ class Garden {
     this.$('brst').addEventListener('click', () => this.restoreGarden());
     this.$('fzx').addEventListener('click', () => this.exportArtwork());
     this.$('fzr').addEventListener('click', () => this.resume());
+    // Live typing replay controls
+    this.speedBtns = Array.from(this.$('rspd').querySelectorAll('button'));
+    this.speedBtns.forEach(b => b.addEventListener('click', () => {
+      this.replaySpeed = Number(b.getAttribute('data-ms')) || 85;
+      if (this.replayInst) this.replayInst.setSpeed(this.replaySpeed);
+      this.replayUI(); this.refocus();
+    }));
+    this.$('brpl').addEventListener('click', () => { this.replaying ? this.stopReplay(true) : this.startReplay(); this.refocus(); });
+    this.$('blnk').addEventListener('click', () => { this.copyReplayLink(); this.refocus(); });
+    this.$('bhml').addEventListener('click', () => { this.downloadReplayHTML(); this.refocus(); });
   }
   ui() {
     const s = this.state, isType = s.mode === 'type', pc = this.pal(), pr = this.preset();
@@ -323,6 +454,7 @@ class Garden {
   // Poster Freeze: hold the exact current frame — breathing, cursor sway, caret and petals stop in place (no snapping)
   freeze() {
     if (this.frozen || this.state.mode !== 'type') return;
+    if (this.replaying) this.stopReplay(true);
     this.frozen = true; this.frozenNow = performance.now();
     this.$('fz').classList.add('on'); this.inp.blur();
   }
@@ -367,6 +499,7 @@ class Garden {
     let d = null;
     try { d = JSON.parse(localStorage.getItem('rosemorie-garden-save') || 'null'); } catch (e) { d = null; }
     if (!d || !Array.isArray(d.L) || !d.L.some(l => l.ch !== ' ')) { this.toast('No saved garden found'); return; }
+    this.stopReplay(false);
     if (this.frozen) this.resume();
     const born = performance.now() - 10000; // restored fully grown — no replay of the bloom
     this.letters = []; let prev = null;
@@ -652,6 +785,13 @@ class Garden {
   // phone keyboards often skip real key events and write into the field instead: mirror the field and apply the difference
   inputDiff(el) {
     const S = this.SENT;
+    if (this.replaying) {
+      if (this.composing) { this.iv = el.value; return; }
+      const typed = el.value.split(S).join('');
+      el.value = S; this.iv = S;
+      if (typed) this.stopReplay(true);
+      return;
+    }
     if (this.state.mode !== 'type' || this._kd || this.frozen) { this.iv = this.composing ? el.value : S; if (!this.composing) el.value = S; return; }
     const old = this.iv == null ? S : this.iv, cur = el.value;
     let p = 0; while (p < old.length && p < cur.length && old[p] === cur[p]) p++;
@@ -675,6 +815,10 @@ class Garden {
       return;
     }
     if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+    if (this.replaying) {
+      if (e.key === 'Backspace' || e.key === 'Enter' || (e.key.length === 1 && !e.isComposing)) { e.preventDefault(); this.stopReplay(true); }
+      return;
+    }
     const now = performance.now();
     const A = this.letters.filter(l => !l.dead), last = A[A.length - 1];
     if (e.key === 'Backspace') {
@@ -695,13 +839,127 @@ class Garden {
     if (ch === ' ') {
       if (last && last.ch !== ' ') { last.cut = now; this.genEnd(last, now - last.birth); }
       this.letters.push({ ch: ' ', id: this.uid++, birth: now, els: [] });
-      this.layout(); return;
+      if (!this._batch) this.layout(); return;
     }
     const same = last && last.ch !== ' ';
     const l = { ch, id: this.uid++, birth: now, tb: now, ws: same ? last.ws : Math.floor(this.rand() * 1e9), wi: same ? last.wi + 1 : 0, prev: same ? last : null };
     this.gen(l);
     this.letters.push(l);
-    this.layout();
+    if (!this._batch) this.layout();
+  }
+
+  // ---------- Live typing replay ----------
+  replayText(value) { return String(value == null ? '' : value).replace(/[\r\n\t]+/g, ' ').replace(/\u200b/g, ''); }
+  replayActive() { return !!(this.replayInst && this.replayInst.playing); }
+  startReplay(override, quiet) {
+    if (this.state.mode !== 'type') { this.toast('Replay lives in Type mode'); return false; }
+    if (this.frozen) { this.toast('Resume the garden to replay'); return false; }
+    const source = override != null ? this.replayText(override) : this.replayText(this.liveText());
+    if (!source.trim()) { this.toast('Type something to replay'); return false; }
+    if (!this.replayInst) {
+      this.replayInst = new StreamReplay({
+        speedMs: this.replaySpeed,
+        useExternalLoop: true,
+        getText: () => this.replayText(this.liveText()),
+        clear: () => { this.letters = []; this.layout(true); },
+        onChar: ch => { this.add(ch, performance.now()); },
+        onRestore: full => { this.rebuildText(full); },
+        onStateChange: st => { this.replaying = st.playing; this.replayUI(); },
+        onFinish: () => { this.replaying = false; this.lastKey = performance.now(); this.replayUI(); this.refocus(); }
+      });
+    }
+    this.replayInst.setSpeed(this.replaySpeed);
+    const ok = this.replayInst.start(override != null ? source : undefined);
+    if (ok && !quiet) this.toast('Replaying your typing');
+    if (ok) this.refocus();
+    return ok;
+  }
+  stopReplay(restore) {
+    if (!this.replayInst) return;
+    const was = this.replayInst.playing, full = this.replayInst.savedText;
+    this.replayInst.stop({ restore: false });
+    this.replaying = false;
+    if (restore && full) this.rebuildText(full);
+    else if (was) this.lastKey = performance.now();
+    this.replayUI();
+    this.refocus();
+  }
+  rebuildText(text) {
+    const born = performance.now() - 6000; // restored fully grown, like Save / Restore
+    this.letters = [];
+    this._batch = true;
+    for (const ch of charStream(text)) this.add(ch, born);
+    this._batch = false;
+    this.layout(true);
+    this.lastKey = performance.now();
+  }
+  replayUI() {
+    const b = this.$('brpl'); if (!b) return;
+    const on = this.replayActive();
+    b.textContent = on ? 'Stop' : 'Replay';
+    b.setAttribute('aria-label', on ? 'Stop replaying typing' : 'Replay typing live');
+    if (this.speedBtns) this.speedBtns.forEach(s => {
+      const cur = Number(s.getAttribute('data-ms')) === this.replaySpeed;
+      s.classList.toggle('on', cur);
+      s.setAttribute('aria-pressed', cur ? 'true' : 'false');
+    });
+  }
+  replayBase() {
+    // embedded in the app: share the app URL (the page hands ?text= to the garden);
+    // opened on its own: point at this file so the link loads the same page
+    if (window.self !== window.top) return location.origin + '/';
+    return location.pathname.endsWith('.html') ? location.origin + location.pathname : location.origin + '/';
+  }
+  async copyReplayLink() {
+    const text = this.replayText(this.liveText()).trim();
+    if (!text) { this.toast('Type something to share'); return; }
+    if (location.protocol === 'file:') { this.toast('Copy link works on the live site'); return; }
+    const url = this.replayBase() + '?text=' + encodeURIComponent(text);
+    if (url.length > 2000) { this.toast('Text is too long for a link — try a shorter message'); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); this.toast('Replay link copied'); return; }
+    } catch (e) { /* secure-context or permission failure: fall back to a selection copy */ }
+    try {
+      const t = document.createElement('textarea');
+      t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(t); t.select();
+      const ok = document.execCommand('copy'); t.remove();
+      this.toast(ok ? 'Replay link copied' : 'Could not copy the link');
+    } catch (e) { this.toast('Could not copy the link'); }
+  }
+  async downloadReplayHTML() {
+    const text = this.replayText(this.liveText()).trim();
+    if (!text) { this.toast('Type something to export'); return; }
+    try {
+      const res = await fetch('/type-garden.html');
+      if (!res.ok) throw new Error('fetch failed');
+      let html = await res.text();
+      // the copy travels alone, so drop the music pill and its player (audio files stay behind);
+      // lastIndexOf skips this very method's own copy of the marker text
+      const cut = html.lastIndexOf('// ---------- background music');
+      if (cut > -1) { const s = html.lastIndexOf('<script>', cut); if (s > -1) html = html.slice(0, s) + '</body>\n</html>\n'; }
+      html = html.replace(/<div id="mp"[\s\S]*?<\/div>\s*/, '');
+      const data = JSON.stringify({ text }).replace(/</g, '\\u003c');
+      html = html.replace('<body>', '<body>\n<script id="rosemorie-data" type="application/json">' + data + '<\/script>');
+      await this.dl(new Blob([html], { type: 'text/html' }), 'rosemorie-replay.html');
+      this.toast('Live replay saved — open it to watch it type');
+    } catch (e) { this.toast('Could not build the replay file'); }
+  }
+  bootReplayText() {
+    if (this._booted) return; this._booted = true;
+    if (location.protocol === 'file:') {
+      const l = this.$('blnk'), h = this.$('bhml');
+      if (l) l.style.display = 'none'; if (h) h.style.display = 'none';
+    }
+    let text = '';
+    const node = document.getElementById('rosemorie-data');
+    if (node) { try { text = JSON.parse(node.textContent || '{}').text || ''; } catch (e) { text = ''; } }
+    if (!text) { try { text = new URLSearchParams(location.search).get('text') || ''; } catch (e) { text = ''; } }
+    text = this.replayText(text).trim().slice(0, 2000);
+    if (!text) return;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { this.rebuildText(text); return; }
+    this.startReplay(text, true);
   }
 
   // ---------- growth ----------
@@ -861,6 +1119,7 @@ class Garden {
   // ---------- render (shared by typing view + poster) ----------
   frame() {
     const now = performance.now(), dt = Math.min(64, now - (this.lt || now)); this.lt = now;
+    if (this.replaying && this.state.mode === 'type' && !this.frozen && this.replayInst) this.replayInst.advance(dt);
     if (this.state.mode === 'poster') {
       if (!this.state.busy) this.posterDraw(this.pcv.getContext('2d'), now - (this.pt0 || 0));
       return;

@@ -32,23 +32,28 @@ Combining creative coding, interactive typography, and generative botanical art,
 
 ### 🎨 3. Creative Modes
 - **Type Mode:** Create a garden by typing.
-- **Poster Mode:** Explore the existing animated botanical poster experience.
-- **Freeze:** Capture a still garden composition, if enabled in your current version.
-- **Save & Restore:** Preserve and revisit a garden, if enabled in your current version.
+- **Poster Mode:** Animate a square poster from your words and export it as a video or PNG frames.
+- **Freeze:** Hold the exact current frame, export it as artwork, and resume where the animation stopped.
+- **Save & Restore:** Keep a garden in browser storage and bring it back later.
 
 ### 🖼️ 4. Artwork Export
-- Export artwork using the available PNG and SVG controls.
-- Explore the existing poster export workflow.
-- Preserve the garden's visual composition in exported artwork.
+- Export the live garden as PNG or SVG from the bottom bar.
+- Export 1080 × 1080 posters as video or PNG frame sequences from Poster mode.
 
-### 🎵 5. Ambient Music
+### ⌨️ 5. Live Typing Replay
+- Press **Replay** and watch your words grow again character by character, through the garden's own bloom.
+- Pick **Slow**, **Normal**, or **Fast** pacing; commas and periods pause the way a person would.
+- Start typing, or press Backspace or Enter, to stop the replay and keep your full text.
+- **Copy link** shares a URL that replays your words when it opens; **Live HTML** downloads a standalone page that replays itself.
+
+### 🎵 6. Ambient Music
 - Integrated music player with a 16-track playlist.
 - Playback controls and automatic track advancement.
 - A listening experience designed to complement the garden's quiet, romantic atmosphere.
 
 Music availability depends on the audio files included in the deployment and the rights to use them.
 
-### 🌹 6. Signature Visual Identity
+### 🌹 7. Signature Visual Identity
 - Deep black backgrounds.
 - Crimson roses and midnight-blue vines.
 - Elegant serif typography.
@@ -59,6 +64,7 @@ Music availability depends on the audio files included in the deployment and the
 
 ## 🛠️ Built With
 
+- **Next.js 16 + React 19** — app shell, routing, and `?text=` replay links.
 - **HTML5 Canvas** — botanical rendering and interactive visuals.
 - **CSS** — layout, styling, and responsive presentation.
 - **JavaScript** — typing interactions, growth logic, animation, and application behavior.
@@ -73,43 +79,39 @@ The botanical engine uses deterministic geometry and a shared animation loop to 
 
 ### Prerequisites
 
-- A modern web browser.
-- Git.
-- A local development server or the project's configured build environment.
+- Node.js 20 or newer.
+- pnpm (the exact version is pinned in `package.json`).
 
 ### Installation
 
 **1. Clone the repository**
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/charan-1i2c/rosememorie.git
 ```
 
 **2. Navigate to the project directory**
 
 ```bash
-cd <YOUR_PROJECT_DIRECTORY>
+cd rosememorie
 ```
 
-**3. Run the project**
-
-If `public/type-garden.html` is the standalone entry point, serve the project through a local web server.
-
-For example, if Python is installed:
+**3. Install dependencies and start the dev server**
 
 ```bash
-python -m http.server 8000
+pnpm install
+pnpm dev
 ```
 
-Then open:
+Then open `http://localhost:3000`.
 
-```text
-http://localhost:8000/public/type-garden.html
+Other scripts:
+
+```bash
+pnpm typecheck   # TypeScript, no emit
+pnpm build       # production build
+pnpm start       # serve the production build
 ```
-
-If the project uses a framework or a configured build system, follow its existing installation instructions and scripts instead.
-
-> Replace the repository URL and directory placeholders with your actual values. The correct startup command depends on the repository's current structure.
 
 ---
 
@@ -122,11 +124,11 @@ If the project uses a framework or a configured build system, follow its existin
 5. Pause typing to see the subtle idle animation.
 6. Move your cursor near the botanical elements to explore their response.
 7. Experiment with the available color palettes and controls.
-8. Open **Poster** mode to explore the existing poster experience.
-9. Use the available export controls to preserve your artwork.
-10. Enjoy the ambient music while creating your garden.
-
-Some controls may differ depending on the version currently deployed.
+8. Press **Replay** to watch your words bloom again; choose **Slow**, **Normal**, or **Fast**, and type at any moment to take over.
+9. Use **Copy link** for a URL that replays your text, or **Live HTML** for a standalone copy that replays itself when opened.
+10. Open **Poster** mode to animate and export a square poster.
+11. Use **Freeze**, **Save**, and **Restore** to hold a frame or keep a garden for later.
+12. Enjoy the ambient music while creating your garden.
 
 ---
 
@@ -171,21 +173,24 @@ Implementation details may evolve as the project develops.
 
 ## 📁 Project Structure
 
-The core standalone garden file is located at `public/type-garden.html`.
-
-A simplified example of the project structure is:
+The garden engine lives in `public/type-garden.html`; the Next.js page embeds it and forwards `?text=` as a replay.
 
 ```text
-RoseMemoire/
+rosememorie/
+├── app/
+│   ├── page.tsx               # server page: reads ?text= and renders the shell
+│   ├── layout.tsx
+│   └── globals.css
+├── components/
+│   └── garden-shell.tsx       # client shell: iframe + rose loading screen
 ├── public/
-│   ├── type-garden.html
-│   ├── audio/                 # Audio files, if included
-│   └── assets/                # Images and other assets, if included
-├── README.md
-└── ...
+│   ├── type-garden.html       # canvas engine, poster mode, replay, exports
+│   ├── audio/                 # background music tracks
+│   └── rose-loading.png
+├── next.config.mjs
+├── package.json
+└── README.md
 ```
-
-The actual repository may contain additional files, assets, and framework configuration.
 
 ---
 
