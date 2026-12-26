@@ -1,7 +1,5 @@
 import GardenShell from '@/components/garden-shell'
 
-const MAX_SHARED_TEXT = 2000
-
 export default async function Page({
   searchParams,
 }: {
@@ -9,7 +7,7 @@ export default async function Page({
 }) {
   const params = await searchParams
   const raw = Array.isArray(params.text) ? params.text[0] : params.text
-  const initialText = typeof raw === 'string' ? raw.slice(0, MAX_SHARED_TEXT) : ''
+  const initialText = typeof raw === 'string' ? raw : ''
 
   return <GardenShell initialText={initialText} />
 }
