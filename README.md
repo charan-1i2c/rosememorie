@@ -157,6 +157,7 @@ RoseMemoire combines text layout with procedural botanical artwork.
 - **Deterministic growth:** Seeds and botanical parameters help generate repeatable arrangements.
 - **Animation:** A shared animation loop updates growth, blooming, withering, and ambient movement.
 - **Interaction:** Typing, deletion, and pointer movement influence the garden.
+- **Chunked rendering:** Long poems split their document into stanza-aligned tiles in world space. Settled gardens are baked into those tiles once they stop growing, so scrolling and typing stay smooth; only what is still moving (unfolding letters, the line being written, petals, mist pulses and the replay caret) is drawn live each frame. Tiles are cached with a bounded memory budget, evicted cleanly when scrolled away, and re-baked when text, focus, style or fonts change. Exports always render the complete garden directly, never from the cache.
 - **Persistence:** Browser-local storage can preserve saved garden state when Garden Memory is enabled.
 - **Export:** Available canvas and vector export features allow users to preserve their creations.
 
