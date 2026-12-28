@@ -32,13 +32,14 @@ Combining creative coding, interactive typography, and generative botanical art,
 
 ### 🎨 3. Creative Modes
 - **Type Mode:** Create a garden by typing.
-- **Poster Mode:** Animate a square poster from your words and export it as a video or PNG frames.
+- **Poster Mode:** Animate a poster in any of seven ratios (1:1, 4:5, 3:4, 2:3, 9:16, 4:3, 16:9) from your words and export it as a video or PNG frames.
 - **Freeze:** Hold the exact current frame, export it as artwork, and resume where the animation stopped.
 - **Save & Restore:** Keep a garden in browser storage and bring it back later.
 
 ### 🖼️ 4. Artwork Export
 - Export the live garden as PNG or SVG from the bottom bar.
-- Export 1080 × 1080 posters as video or PNG frame sequences from Poster mode.
+- Export posters at any of the seven poster sizes as video or PNG frame sequences from Poster mode.
+- Every letter keeps its whole garden — no capped subset of decorations — in Type mode and in exports alike.
 
 ### ⌨️ 5. Live Typing Replay
 - Press **Replay** and watch your words grow again character by character, through the garden's own bloom.

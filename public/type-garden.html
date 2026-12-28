@@ -345,6 +345,7 @@ class Garden {
       { id: '1:1', label: 'Square', w: 1080, h: 1080 },
       { id: '4:5', label: 'Portrait', w: 1080, h: 1350 },
       { id: '3:4', label: 'Print', w: 1080, h: 1440 },
+      { id: '2:3', label: 'Photo', w: 1080, h: 1620 },
       { id: '9:16', label: 'Story', w: 1080, h: 1920 },
       { id: '4:3', label: 'Classic', w: 1440, h: 1080 },
       { id: '16:9', label: 'Wide', w: 1920, h: 1080 }
@@ -1113,11 +1114,10 @@ class Garden {
     }
     return vis;
   }
-  // botanical budget: decorations are grown lazily and spread across at most ~110 letters of what is on screen
-  ensure(l, stride) {
+  // decorations are grown lazily for the letters on screen; every letter carries its whole garden
+  ensure(l) {
     if (l.ch === ' ' || l.ch === '\n') return;
     if (l.els === undefined) {
-      if (stride > 1 && (l.id % stride) !== 0) { l.els = null; l.endEls = null; return; }
       this.gen(l);
       if (l.cutRel != null) this.genEnd(l, l.cutRel);
     }
@@ -1722,13 +1722,8 @@ class Garden {
   }
   render(B, now, st) {
     const S = st.S, L = st.letters, sp = st.speed || 1;
-    // grow decorations lazily for the letters about to be drawn; the live view spreads them over a budget of ~56 letters
-    // on screen, while a poster passes 0 to leave every letter in full bloom
-    let decoCount = 0;
-    for (const l of L) if (!l.dead && l.ch !== ' ' && l.ch !== '\n') decoCount++;
-    const budget = st.decoBudget == null ? 56 : st.decoBudget;
-    const stride = budget > 0 ? Math.max(1, Math.ceil(decoCount / budget)) : 1;
-    for (const l of L) if (!l.dead) this.ensure(l, stride);
+    // grow decorations lazily for the letters about to be drawn; every letter keeps its whole garden
+    for (const l of L) if (!l.dead) this.ensure(l);
     this.cc = st.C; this._now = now; if (st.face) this.perch = [];
     if (st.face && !this.frozen) for (const l of L) {
       if (l.dead || l.ch === ' ' || l.ch === '\n') continue;
@@ -1928,7 +1923,7 @@ class Garden {
         l.cutRel = Math.max(0, nx.b - l.b);
         if (l.es == null) l.es = Math.floor(this.rand() * 1e6);
       }
-      if (l.ch !== ' ' && l.ch !== '\n') this.ensure(l, 1); // every letter grows its whole garden
+      if (l.ch !== ' ' && l.ch !== '\n') this.ensure(l); // every letter grows its whole garden
     });
     this.rand = Math.random;
 
@@ -1984,8 +1979,7 @@ class Garden {
     // the loop holds whole passes; ts is the time inside one pass on the preset's authored timeline (0 … P.T)
     const { loop, unit } = this.posterPace(P.T);
     const tt = ((t % loop) + loop) % loop, ts = (tt % unit) * (P.T / unit), L = P.letters, B = this.backend(g);
-    // decoBudget 0: every letter keeps its whole garden in the poster
-    const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true, decoBudget: 0 };
+    const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true };
     L.forEach(l => { l.x = l.tx; l.y = l.ty; l.dead = null; });
     const set = base => L.forEach(l => { l.birth = base + l.b; l.tb = l.birth; l.cut = l.cutRel != null ? l.birth + l.cutRel : null; });
     if (P.preset === 'breathe') {
@@ -2075,7 +2069,7 @@ class Garden {
       for (const l of this.letters) if (!l.dead) live.push(l);
       g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, cssW, cssH);
       for (const l of live) { l.x = l.tx; l.y = l.ty - top; }
-      const st = { letters: live, S, C: this.pal().C, boil: false, recoil: this.props.recoil, speed: 1, wither: 450, face: false, stage: true, ink: 0, textAll: true, decoBudget: 420 };
+      const st = { letters: live, S, C: this.pal().C, boil: false, recoil: this.props.recoil, speed: 1, wither: 450, face: false, stage: true, ink: 0, textAll: true };
       this.render(this.backend(g), now, st);
       this.normalizeFlow();
       c.toBlob(b => {
