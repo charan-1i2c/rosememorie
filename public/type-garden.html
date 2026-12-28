@@ -140,6 +140,18 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 @media (prefers-reduced-motion:reduce){
   [data-tg="pop"] .sw,[data-tg="pop"] .sw::after{transition:none}
 }
+/* Garden memory popover: portable backup + local snapshots */
+[data-tg="pop"] .mbtn{flex:1;background:transparent;border:1px solid var(--tg-border,#2A2A2A);color:var(--tg-text,#EDEDED);font:inherit;letter-spacing:inherit;padding:8px 10px;border-radius:999px;cursor:pointer}
+[data-tg="pop"] .mbtn:hover{border-color:var(--tg-accent,#FFB4A8)}
+[data-tg="pop"] #hlist{display:flex;flex-direction:column;gap:6px;max-height:212px;overflow:auto;padding:0 2px 2px}
+[data-tg="pop"] .hitem{border:1px solid var(--tg-border,rgba(255,255,255,.14));border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+[data-tg="pop"] .hmeta{display:flex;justify-content:space-between;gap:8px;color:var(--tg-muted,#8C8C8C);font-size:10px;letter-spacing:.06em}
+[data-tg="pop"] .hsnip{color:var(--tg-text,#EDEDED);font-family:var(--tg-serif,'Playfair Display',Georgia,serif);font-weight:700;font-size:14px;line-height:1.3;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-tg="pop"] .hacts{display:flex;gap:6px}
+[data-tg="pop"] .hacts button{background:transparent;border:1px solid var(--tg-border,rgba(255,255,255,.14));color:var(--tg-muted,#8C8C8C);font:inherit;font-size:11px;letter-spacing:inherit;padding:4px 10px;border-radius:999px;cursor:pointer}
+[data-tg="pop"] .hacts button:hover,[data-tg="pop"] .hacts button[aria-expanded="true"]{border-color:var(--tg-accent,#FFB4A8);color:var(--tg-text,#EDEDED)}
+[data-tg="pop"] .hprev{background:rgba(0,0,0,.3);border-radius:8px;padding:8px;color:var(--tg-muted,#8C8C8C);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto}
+[data-tg="pop"] .hempty{color:var(--tg-muted,#8C8C8C);font-size:11px;line-height:1.5;padding:4px 6px}
 /* Chrome-free embed mode: toolbars, music pill and overlays step aside for a read-only garden */
 [data-tg="mark"]{display:none}
 html[data-embed] [data-tg="app"]{cursor:default}
@@ -184,6 +196,7 @@ html[data-embed] [data-tg="mark"] i{display:block;width:12px;height:12px;border-
       <button data-tg="btn" id="bfrz">Freeze</button>
       <button data-tg="btn" id="bsav">Save</button>
       <button data-tg="btn" id="brst">Restore</button>
+      <button data-tg="btn" id="bmem" aria-haspopup="dialog" aria-expanded="false" aria-controls="memPop" title="Backup, import and history">Memory</button>
       <button data-tg="btn" id="brpl" aria-label="Replay typing live" aria-keyshortcuts="Control+Enter Meta+Enter" title="Replay typing live (Ctrl/⌘ + Enter)">Replay</button>
       <div data-tg="seg" id="rspd" role="group" aria-label="Replay speed">
         <button type="button" data-ms="130" aria-pressed="false">Slow</button>
@@ -197,6 +210,7 @@ html[data-embed] [data-tg="mark"] i{display:block;width:12px;height:12px;border-
 
   <div data-tg="pop" id="stylePop" role="dialog" aria-label="Style catalog" hidden></div>
   <div data-tg="pop" id="sigPop" role="dialog" aria-label="Signature and date" hidden></div>
+  <div data-tg="pop" id="memPop" role="dialog" aria-label="Garden memory" hidden></div>
 
   <div data-tg="fz" id="fz"><span>Frozen</span><span>·</span><button id="fzx" type="button">Export Artwork</button><span>·</span><button id="fzr" type="button">Resume Garden</button></div>
   <div data-tg="tst" id="tst" role="status"></div>
@@ -469,6 +483,7 @@ class Garden {
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
     this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
     this.embed = false; this._bridgeReady = false; this._stateTimer = 0;
+    this.notes = [];
     this._openPop = null;
     // stanza focus + colophon runtime state (eased in the garden's single rAF loop)
     this.stanzaA = []; this.stanzaCount = 0; this.stanzaActive = 0; this.dimOn = false;
@@ -513,7 +528,7 @@ class Garden {
     document.addEventListener('pointerdown', e => {
       if (!this._openPop) return;
       const t = e.target;
-      if (t && t.closest && (t.closest('[data-tg="pop"]') || t.id === 'bstyle' || t.id === 'bsig')) return;
+      if (t && t.closest && (t.closest('[data-tg="pop"]') || t.id === 'bstyle' || t.id === 'bsig' || t.id === 'bmem')) return;
       this.closePops();
     }, true);
     window.addEventListener('keydown', e => {
@@ -732,6 +747,8 @@ class Garden {
     this.$('bfrz').addEventListener('click', () => { this.frozen ? this.resume() : this.freeze(); });
     this.$('bsav').addEventListener('click', () => this.saveGarden());
     this.$('brst').addEventListener('click', () => this.restoreGarden());
+    this.$('bmem').addEventListener('click', () => S.togglePop('memPop'));
+    this.buildMemoryPop();
     this.$('fzx').addEventListener('click', () => this.exportArtwork());
     this.$('fzr').addEventListener('click', () => this.resume());
     // Live typing replay controls
@@ -974,19 +991,24 @@ class Garden {
   }
 
   // ---------- popovers ----------
+  popTrigger(id) {
+    const trig = { stylePop: 'bstyle', sigPop: 'bsig', memPop: 'bmem' }[id];
+    return trig ? this.$(trig) : null;
+  }
   openPop(id) {
     if (this._openPop === id) return;
     this.closePops();
     const el = this.$(id); if (!el) return;
     el.hidden = false; this._openPop = id;
-    const trig = id === 'stylePop' ? this.$('bstyle') : this.$('bsig');
+    if (id === 'memPop') this.renderHistory();
+    const trig = this.popTrigger(id);
     if (trig) trig.setAttribute('aria-expanded', 'true');
   }
   closePops(mode) {
     if (!this._openPop) return;
     const id = this._openPop; this._openPop = null;
     const el = this.$(id); if (el) el.hidden = true;
-    const trig = id === 'stylePop' ? this.$('bstyle') : this.$('bsig');
+    const trig = this.popTrigger(id);
     if (trig) trig.setAttribute('aria-expanded', 'false');
     if (id === 'sigPop') this.commitAuthor();
     if (mode === 'trigger' && trig) trig.focus({ preventScroll: true });
@@ -1154,6 +1176,191 @@ class Garden {
     this.layout(true);
     this.replayUI();
     this.toast('Garden restored');
+  }
+
+  // ---------- Portable .rosememoire.json archive + revision snapshots ----------
+  backupData() {
+    const src = this.sourceText();
+    return {
+      schemaVersion: 2, app: 'rosememoire', exportedAt: new Date().toISOString(),
+      text: src.text,
+      styleId: this.style().id,
+      signature: {
+        enabled: !!this.colophon.showColophon,
+        name: String(this.colophon.authorName || '').slice(0, 80),
+        showDate: !!this.colophon.showDate
+      },
+      focusMode: !!this.focus,
+      poster: { ratio: this.state.ratio, loopSeconds: Math.max(20, Math.min(120, Math.round(Number(this.state.loop) || 30))) },
+      seed: Number(this.state.seed) || 0,
+      notes: Array.isArray(this.notes) ? this.notes : []
+    };
+  }
+  async exportBackup() {
+    const data = this.backupData();
+    if (!data.text.trim()) { this.toast('Type something to export'); return; }
+    const stamp = data.exportedAt.slice(0, 10);
+    this.emitExport('backup', 'started');
+    try {
+      await this.dl(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `rosememoire-${stamp}.rosememoire.json`);
+      this.emitExport('backup', 'done');
+      this.toast('Backup exported');
+    } catch (e) { this.emitExport('backup', 'error', 'write'); this.toast('Could not export the backup'); }
+  }
+  // strict validation: anything malformed rejects the whole file rather than half-applying it
+  readBackup(raw) {
+    let d = raw;
+    if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch (e) { return null; } }
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    if (d.app !== 'rosememoire' || d.schemaVersion !== 2 || typeof d.text !== 'string') return null;
+    const p = d.poster && typeof d.poster === 'object' ? d.poster : {};
+    const ratio = this.RATIOS.some(r => r.id === p.ratio) ? p.ratio : this.state.ratio;
+    const loop = typeof p.loopSeconds === 'number' && isFinite(p.loopSeconds) ? Math.max(20, Math.min(120, Math.round(p.loopSeconds))) : 30;
+    const sig = d.signature && typeof d.signature === 'object' ? d.signature : {};
+    const notes = [];
+    if (Array.isArray(d.notes)) {
+      for (const n of d.notes) {
+        if (notes.length >= 200) break;
+        if (!n || typeof n !== 'object' || typeof n.text !== 'string') continue;
+        const text = n.text.replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 400);
+        if (!text) continue;
+        const item = { text };
+        if (typeof n.line === 'number' && isFinite(n.line) && n.line >= 0) item.line = Math.floor(n.line);
+        if (typeof n.stanza === 'number' && isFinite(n.stanza) && n.stanza >= 0) item.stanza = Math.floor(n.stanza);
+        if (typeof n.label === 'string') { const lab = n.label.replace(/\s+/g, ' ').trim().slice(0, 60); if (lab) item.label = lab; }
+        notes.push(item);
+      }
+    }
+    return {
+      text: this.replayText(d.text),
+      styleId: STYLES[d.styleId] ? d.styleId : DEFAULT_STYLE,
+      signature: {
+        enabled: typeof sig.enabled === 'boolean' ? sig.enabled : COLOPHON_DEFAULT.showColophon,
+        name: typeof sig.name === 'string' ? sig.name.replace(/[\r\n]+/g, ' ').trim().slice(0, 80) : COLOPHON_DEFAULT.authorName,
+        showDate: typeof sig.showDate === 'boolean' ? sig.showDate : COLOPHON_DEFAULT.showDate
+      },
+      focusMode: typeof d.focusMode === 'boolean' ? d.focusMode : true,
+      poster: { ratio, loopSeconds: loop },
+      seed: typeof d.seed === 'number' && isFinite(d.seed) ? Math.floor(Math.abs(d.seed)) % 1e9 : null,
+      notes
+    };
+  }
+  applyBackup(b) {
+    if (this.frozen) this.resume();
+    this.stopReplay(false);
+    this.setStyle(b.styleId);
+    this.colophon.showColophon = b.signature.enabled;
+    this.colophon.authorName = b.signature.name;
+    this.colophon.showDate = b.signature.showDate;
+    this.saveColophon();
+    if (this.focus !== b.focusMode) this.setFocus(b.focusMode);
+    this.setRatio(b.poster.ratio);
+    this.state.loop = b.poster.loopSeconds;
+    if (b.seed != null) this.state.seed = b.seed;
+    this.notes = b.notes;
+    if (this.state.mode !== 'type') this.setS({ mode: 'type' });
+    if (b.text.trim()) { this.state.text = b.text; this.rebuildText(b.text); }
+    this.afterColophonChange();
+  }
+  async importBackupFile(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { this.toast('That file is too large to be a RoseMemoire backup', 3200); return; }
+    let b = null;
+    try { b = this.readBackup(await file.text()); } catch (e) { b = null; }
+    if (!b) { this.toast('That backup file is not valid — your garden is unchanged', 3600); return; }
+    try {
+      this.applyBackup(b);
+      this.snapshot(true);
+      this.toast('Backup restored', 2600);
+    } catch (e) { this.toast('That backup could not be applied — your garden is unchanged', 3600); }
+  }
+  // local revision snapshots: debounced after a text pause, capped, oldest dropped when storage is tight
+  historyRead() {
+    try {
+      const d = JSON.parse(localStorage.getItem('rosemorie-history') || '[]');
+      if (!Array.isArray(d)) return [];
+      return d.filter(h => h && typeof h.text === 'string' && typeof h.t === 'number').slice(-12);
+    } catch (e) { return []; }
+  }
+  historyWrite(list) {
+    let arr = list.slice(-12);
+    for (let tries = 0; tries < 8; tries++) {
+      try { localStorage.setItem('rosemorie-history', JSON.stringify(arr)); return arr; }
+      catch (e) { if (!arr.length) return []; arr = arr.slice(1); }
+    }
+    return arr;
+  }
+  scheduleSnapshot() {
+    if (this._snapT) clearTimeout(this._snapT);
+    this._snapT = setTimeout(() => { this._snapT = 0; this.snapshot(); }, 2600);
+  }
+  snapshot(force) {
+    const text = this.liveText();
+    if (!text.trim()) return;
+    const list = this.historyRead();
+    if (!force && list.length && list[list.length - 1].text === text) return;
+    list.push({ t: Date.now(), text });
+    this.historyWrite(list);
+    if (this._openPop === 'memPop') this.renderHistory();
+  }
+  wordCount(text) { const m = String(text).match(/[^\s]+/g); return m ? m.length : 0; }
+  renderHistory() {
+    const list = this.historyRead(), box = this.$('hlist'); if (!box) return;
+    box.textContent = '';
+    if (!list.length) {
+      const e = document.createElement('div'); e.className = 'hempty';
+      e.textContent = 'Snapshots appear here once you pause typing.'; box.appendChild(e); return;
+    }
+    for (let i = list.length - 1; i >= 0; i--) {
+      const h = list[i], item = document.createElement('div'); item.className = 'hitem';
+      const words = this.wordCount(h.text);
+      const meta = document.createElement('div'); meta.className = 'hmeta';
+      const when = document.createElement('span');
+      when.textContent = new Date(h.t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const cnt = document.createElement('span'); cnt.textContent = words + (words === 1 ? ' word' : ' words');
+      meta.appendChild(when); meta.appendChild(cnt);
+      const sn = document.createElement('div'); sn.className = 'hsnip';
+      sn.textContent = ((h.text.split('\n').find(s => s.trim()) || '').trim() || '…').slice(0, 60);
+      const acts = document.createElement('div'); acts.className = 'hacts';
+      const bp = document.createElement('button'); bp.type = 'button'; bp.textContent = 'Preview'; bp.setAttribute('aria-expanded', 'false');
+      const br = document.createElement('button'); br.type = 'button'; br.textContent = 'Restore';
+      const pv = document.createElement('div'); pv.className = 'hprev'; pv.hidden = true;
+      pv.textContent = h.text.length > 1400 ? h.text.slice(0, 1400) + '…' : h.text;
+      bp.addEventListener('click', () => { pv.hidden = !pv.hidden; bp.setAttribute('aria-expanded', pv.hidden ? 'false' : 'true'); });
+      br.addEventListener('click', () => this.restoreSnapshot(i));
+      acts.appendChild(bp); acts.appendChild(br);
+      item.appendChild(meta); item.appendChild(sn); item.appendChild(acts); item.appendChild(pv);
+      box.appendChild(item);
+    }
+  }
+  restoreSnapshot(i) {
+    const list = this.historyRead(), it = list[i]; if (!it) return;
+    const cur = this.liveText();
+    // keep the outgoing text as a safety snapshot so a restore is always reversible
+    if (cur.trim() && cur !== it.text) list.push({ t: Date.now(), text: cur });
+    this.historyWrite(list);
+    if (this.frozen) this.resume();
+    this.stopReplay(false);
+    this.state.text = it.text;
+    this.rebuildText(it.text);
+    this._lsig = '';
+    this.buildPoster(); this.ui(); this.renderHistory();
+    this.toast('Snapshot restored — your previous text was kept', 3000);
+  }
+  buildMemoryPop() {
+    const el = this.$('memPop'); if (!el) return;
+    el.innerHTML = '<div class="ph"><span>Garden memory</span><button type="button" id="memX" aria-label="Close garden memory">×</button></div>'
+      + '<div class="flab" style="padding:2px 6px 6px">Portable backup</div>'
+      + '<div style="display:flex;gap:8px;padding:0 4px 10px"><button class="mbtn" type="button" id="bexp">Export .json</button><button class="mbtn" type="button" id="bimp">Import .json</button></div>'
+      + '<input id="impf" type="file" accept=".json,application/json" hidden>'
+      + '<div class="flab" style="padding:2px 6px 6px">Recent snapshots</div>'
+      + '<div id="hlist"></div>';
+    el.querySelector('#memX').addEventListener('click', () => this.closePops('trigger'));
+    el.querySelector('#bexp').addEventListener('click', () => this.exportBackup());
+    const f = el.querySelector('#impf');
+    el.querySelector('#bimp').addEventListener('click', () => { f.value = ''; f.click(); });
+    f.addEventListener('change', () => { this.importBackupFile(f.files && f.files[0]); });
+    this.renderHistory();
   }
 
   // ---------- butterfly ----------
@@ -1419,6 +1626,7 @@ class Garden {
     if (!snap && sig === this._lsig) return;
     this._lsig = sig;
     this.queueState();
+    this.scheduleSnapshot();
     if (!A.length) {
       this.rows = []; this._wrap = null; this.flow = false; this.docH = 0; this.maxScroll = 0; this.scroll = this.scrollT = 0;
       this.stanzaCount = 0; this.stanzaActive = 0; this.stanzaA = []; this.dimOn = false;
