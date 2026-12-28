@@ -46,7 +46,7 @@ Combining creative coding, interactive typography, and generative botanical art,
 - Press **Ctrl + Enter** (⌘ + Enter on Mac) to start or stop a replay from the keyboard, or **Esc** to stop one mid-bloom.
 - Pick **Slow**, **Normal**, or **Fast** pacing; commas and periods pause the way a person would.
 - Start typing, or press Backspace or Enter, to stop the replay and keep your full text.
-- **Copy link** shares a URL that replays your words when it opens; **Live HTML** downloads a standalone page that replays itself.
+- **Copy link** shares a URL that replays your words when it opens (carrying the active style as `&style=`); **Live HTML** downloads a standalone page that replays itself with the same style and signature settings.
 - On an empty garden, **Replay**, **Copy link**, and **Live HTML** fall back to the words from your last **Save**d garden.
 
 ### 🎵 6. Ambient Music
@@ -57,11 +57,11 @@ Combining creative coding, interactive typography, and generative botanical art,
 Music availability depends on the audio files included in the deployment and the rights to use them.
 
 ### 🌹 7. Signature Visual Identity
-- Deep black backgrounds.
-- Crimson roses and midnight-blue vines.
-- Elegant serif typography.
-- A custom floral monogram.
-- A minimalist rose loading screen.
+- Four paired **Style** presets — **Midnight Rose** (default, the original crimson-on-black look), **Monsoon Slate**, **Candlelight Umber**, and **Moonlit Ivory** — each syncing background, vignette, vine ink, bloom tones, bloom-ripple mist, toolbar accents, and serif typography.
+- Switching style live re-wraps the poem and refreshes poster, PNG, SVG, share links, and standalone replays with the active palette and font.
+- An optional **Signature** colophon (`charan sishta` by default, editable, with today's date) signs the poem beneath its final line; it stays out of the way during replay and fades in once the last character lands.
+- **Focus** mode gently dims non-active stanzas in multi-stanza poems while keeping short single-stanza notes at full strength (reduced-motion aware, and never applied to exports).
+- A custom floral monogram and a minimalist rose loading screen.
 
 ---
 
@@ -126,7 +126,7 @@ pnpm start       # serve the production build
 4. Use Backspace to remove characters and observe the withering effect.
 5. Pause typing to see the subtle idle animation.
 6. Move your cursor near the botanical elements to explore their response.
-7. Experiment with the available color palettes and controls.
+7. Open **Style** to try the four paired presets, **Focus** to dim non-active stanzas, and **Signature** to edit the author colophon and date.
 8. Press **Replay** (or **Ctrl/⌘ + Enter**) to watch your words bloom again; choose **Slow**, **Normal**, or **Fast**, and type or press **Esc** at any moment to take over.
 9. Use **Copy link** for a URL that replays your text, or **Live HTML** for a standalone copy that replays itself when opened.
 10. Open **Poster** mode to animate and export a square poster.
@@ -157,6 +157,7 @@ RoseMemoire combines text layout with procedural botanical artwork.
 - **Deterministic growth:** Seeds and botanical parameters help generate repeatable arrangements.
 - **Animation:** A shared animation loop updates growth, blooming, withering, and ambient movement.
 - **Interaction:** Typing, deletion, and pointer movement influence the garden.
+- **Chunked rendering:** Long poems split their document into stanza-aligned tiles in world space. Settled gardens are baked into those tiles once they stop growing, so scrolling and typing stay smooth; only what is still moving (unfolding letters, the line being written, petals, mist pulses and the replay caret) is drawn live each frame. Tiles are cached with a bounded memory budget, evicted cleanly when scrolled away, and re-baked when text, focus, style or fonts change. Exports always render the complete garden directly, never from the cache.
 - **Persistence:** Browser-local storage can preserve saved garden state when Garden Memory is enabled.
 - **Export:** Available canvas and vector export features allow users to preserve their creations.
 
@@ -176,12 +177,12 @@ Implementation details may evolve as the project develops.
 
 ## 📁 Project Structure
 
-The garden engine lives in `public/type-garden.html`; the Next.js page embeds it and forwards `?text=` as a replay.
+The garden engine lives in `public/type-garden.html`; the Next.js page embeds it and forwards `?text=` and `?style=`.
 
 ```text
 rosememorie/
 ├── app/
-│   ├── page.tsx               # server page: reads ?text= and renders the shell
+│   ├── page.tsx               # server page: reads ?text= and ?style= and renders the shell
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
