@@ -7,13 +7,19 @@ function first(value: string | string[] | undefined) {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ text?: string | string[]; style?: string | string[] }>
+  searchParams: Promise<{
+    text?: string | string[]
+    style?: string | string[]
+    embed?: string | string[]
+  }>
 }) {
   const params = await searchParams
   const rawText = first(params.text)
   const rawStyle = first(params.style)
+  const rawEmbed = first(params.embed)
   const initialText = typeof rawText === 'string' ? rawText : ''
   const initialStyle = typeof rawStyle === 'string' ? rawStyle : ''
+  const embed = rawEmbed === '1' || rawEmbed === 'true'
 
-  return <GardenShell initialText={initialText} initialStyle={initialStyle} />
+  return <GardenShell initialText={initialText} initialStyle={initialStyle} embed={embed} />
 }

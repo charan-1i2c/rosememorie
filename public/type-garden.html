@@ -4,9 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rosemorie</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&family=Noto+Serif+Devanagari:wght@700&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:wght@600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+<!-- Self-hosted woff2 subsets (SIL Open Font License 1.1). latin first, then narrower unicode-range subsets that win when they match. -->
+<style id="tg-fonts">
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/dm-mono-400-latin.woff2") format("woff2")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/dm-mono-400-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/dm-mono-500-latin.woff2") format("woff2")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/dm-mono-500-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/playfair-display-700-latin.woff2") format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/playfair-display-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+@font-face{font-family:"Noto Serif Devanagari";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/noto-serif-devanagari-700-latin.woff2") format("woff2")}
+@font-face{font-family:"Noto Serif Devanagari";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/noto-serif-devanagari-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+@font-face{font-family:"Noto Serif Devanagari";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/noto-serif-devanagari-700-devanagari.woff2") format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+A8E0-A8FF}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600 700;font-display:swap;src:url("fonts/cormorant-garamond-600-700-latin.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600 700;font-display:swap;src:url("fonts/cormorant-garamond-600-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600 700;font-display:swap;src:url("fonts/eb-garamond-600-700-latin.woff2") format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600 700;font-display:swap;src:url("fonts/eb-garamond-600-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+@font-face{font-family:"Libre Baskerville";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/libre-baskerville-700-latin.woff2") format("woff2")}
+@font-face{font-family:"Libre Baskerville";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/libre-baskerville-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20BF,U+A720-A7FF}
+</style>
 <style>
 :root{--tg-bg:#000;--tg-vignette:#000;--tg-text:#fff;--tg-muted:#b9a8a4;--tg-accent:#ffb4a8;--tg-vine:#2242b8;--tg-petal:#ff1400;--tg-serif:'Playfair Display','Noto Serif Devanagari',Georgia,serif;--tg-serif-css:Playfair Display, Noto Serif Devanagari, Georgia, serif;--tg-panel:rgba(10,10,10,.92);--tg-border:rgba(185,168,164,.32)}
 html,body{margin:0;height:100%;background:var(--tg-bg,#000);overflow:hidden;overscroll-behavior:none}
@@ -125,6 +140,13 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 @media (prefers-reduced-motion:reduce){
   [data-tg="pop"] .sw,[data-tg="pop"] .sw::after{transition:none}
 }
+/* Chrome-free embed mode: toolbars, music pill and overlays step aside for a read-only garden */
+[data-tg="mark"]{display:none}
+html[data-embed] [data-tg="app"]{cursor:default}
+html[data-embed] [data-tg="bar"],html[data-embed] [data-tg="modes"],html[data-embed] #mp,html[data-embed] #bars,html[data-embed] [data-tg="pop"],html[data-embed] [data-tg="fz"],html[data-embed] [data-tg="tst"]{display:none!important}
+html[data-embed] [data-tg="mark"]{display:inline-flex;position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;align-items:center;gap:7px;padding:6px 12px 6px 8px;border:1px solid var(--tg-border);border-radius:999px;background:var(--tg-panel);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--tg-muted);font-family:'DM Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;opacity:.72;transition:opacity .25s,color .25s}
+html[data-embed] [data-tg="mark"]:hover,html[data-embed] [data-tg="mark"]:focus-visible{opacity:1;color:var(--tg-text)}
+html[data-embed] [data-tg="mark"] i{display:block;width:12px;height:12px;border-radius:999px;background:radial-gradient(circle at 35% 32%,var(--tg-accent) 0,var(--tg-petal) 62%);flex:none}
 </style>
 </head>
 <body>
@@ -178,6 +200,7 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 
   <div data-tg="fz" id="fz"><span>Frozen</span><span>·</span><button id="fzx" type="button">Export Artwork</button><span>·</span><button id="fzr" type="button">Resume Garden</button></div>
   <div data-tg="tst" id="tst" role="status"></div>
+  <a data-tg="mark" id="mark" href="/" target="_blank" rel="noopener" aria-label="RoseMemoire — open the full garden"><i aria-hidden="true"></i><span>RoseMemoire</span></a>
 
   <div data-tg="poster" id="poster">
     <div data-tg="panel">
@@ -445,6 +468,7 @@ class Garden {
     this._wrap = null; this._lsig = ''; this._recLo = null; this._recHi = null; this._hasDead = false;
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
     this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
+    this.embed = false; this._bridgeReady = false; this._stateTimer = 0;
     this._openPop = null;
     // stanza focus + colophon runtime state (eased in the garden's single rAF loop)
     this.stanzaA = []; this.stanzaCount = 0; this.stanzaActive = 0; this.dimOn = false;
@@ -496,7 +520,7 @@ class Garden {
       if (e.key === 'Escape' && this._openPop) { e.preventDefault(); e.stopPropagation(); this.closePops('trigger'); }
     }, true);
     app.addEventListener('pointerdown', ev => {
-      if (this.state.mode !== 'type') return;
+      if (this.embed || this.state.mode !== 'type') return;
       const touch = ev.pointerType && ev.pointerType !== 'mouse', onCanvas = ev.target === this.cv;
       const inPop = !!(ev.target && ev.target.closest && ev.target.closest('[data-tg="pop"]'));
       // touch: leave focus (and the keyboard) where it is while tapping; the tap's click opens the keyboard
@@ -537,7 +561,7 @@ class Garden {
     }, { passive: false });
     // double-click / double-tap on the garden leaves a rose
     window.addEventListener('pointerdown', e => {
-      if (this.state.mode !== 'type' || this.frozen || e.target !== this.cv) return;
+      if (this.embed || this.state.mode !== 'type' || this.frozen || e.target !== this.cv) return;
       const now = performance.now(), lp = this.lastTap;
       this.lastTap = { t: now, x: e.clientX, y: e.clientY };
       if (lp && now - lp.t < 340 && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) < 40 && now - (this.lastPlant || 0) > 1800) {
@@ -547,15 +571,62 @@ class Garden {
     });
     const bootReplay = () => this.bootReplayText();
     // load every catalog serif once (display=swap keeps system fallbacks crisp); a stalled font never blocks boot
-    this.loadFonts(() => { this.cache = {}; this._wrap = null; this._lsig = ''; this.layout(true); this.buildPoster(); this.ui(); this.syncScrim(); bootReplay(); });
+    this.loadFonts(() => { this.cache = {}; this._wrap = null; this._lsig = ''; this.layout(true); this.buildPoster(); this.ui(); this.syncScrim(); bootReplay(); this.bootBridge(); });
     this.vmime = typeof MediaRecorder !== 'undefined' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
     this.buildPoster();
     this.ui();
     this.replayUI();
     this.bloomUI();
+    // ?embed=1 strips the chrome for a read-only garden that host pages can drop into an iframe
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('embed') === '1' || qs.get('embed') === 'true') this.setEmbed(true);
+    } catch (e) {}
     const loop = () => { requestAnimationFrame(loop); this.frame(); };
     loop();
     if (!this.touch) setTimeout(() => this.inp.focus({ preventScroll: true }), 50);
+  }
+
+  // ---------- embed mode + host bridge ----------
+  setEmbed(on) {
+    this.embed = !!on;
+    const de = document.documentElement;
+    if (this.embed) de.setAttribute('data-embed', ''); else de.removeAttribute('data-embed');
+    if (this.embed) {
+      this.closePops('none');
+      if (this.state.mode !== 'type') this.setS({ mode: 'type' });
+      if (this.replaying) this.stopReplay(true);
+      try { this.inp.blur(); } catch (e) {}
+    }
+    if (this.W) this.layout(true);
+    this.emitHeight();
+    return this.embed;
+  }
+  bootBridge() {
+    if (this._bridgeReady || !Bridge.active()) return;
+    this._bridgeReady = true;
+    Bridge.emit({ v: 1, type: 'garden:ready', styleId: this.state.style, embed: !!this.embed });
+    this.emitState(); this.emitHeight();
+  }
+  emitState() {
+    if (!this._bridgeReady) return;
+    const text = this.liveText();
+    Bridge.emit({ v: 1, type: 'garden:state', text, styleId: this.state.style, length: text.length });
+  }
+  queueState() {
+    if (!this._bridgeReady) return;
+    if (this._stateTimer) clearTimeout(this._stateTimer);
+    this._stateTimer = setTimeout(() => { this._stateTimer = 0; this.emitState(); }, 240);
+  }
+  emitHeight() {
+    if (!this._bridgeReady) return;
+    Bridge.emit({ v: 1, type: 'garden:height', height: Math.round(this.H || window.innerHeight || 0) });
+  }
+  emitExport(kind, status, message) {
+    if (!this._bridgeReady) return;
+    const m = { v: 1, type: 'garden:export', kind, status };
+    if (message) m.message = String(message).slice(0, 400);
+    Bridge.emit(m);
   }
 
   // ---------- interface ----------
@@ -700,6 +771,7 @@ class Garden {
     if (this.W) this.layout(true);
     if (this.g) this.buildPoster();
     this.ui();
+    this.queueState();
     if (was !== st.id || !this._styleFontsSeen || this._styleFontsSeen !== st.id) { this._styleFontsSeen = st.id; this.ensureFonts(st); }
     return st.id;
   }
@@ -1265,6 +1337,7 @@ class Garden {
     c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
     this.layout(true);
     this.syncScrim();
+    if (this.embed) this.emitHeight();
   }
   mw(ch) {
     if (ch === '\n') return 0;
@@ -1345,6 +1418,7 @@ class Garden {
     const sig = A.length + ':' + (A.length ? A[A.length - 1].id : 0) + ':' + Math.round(W) + ':' + Math.round(H) + ':' + (snap ? 's' : 'n') + ':' + this.style().id + ':' + aux;
     if (!snap && sig === this._lsig) return;
     this._lsig = sig;
+    this.queueState();
     if (!A.length) {
       this.rows = []; this._wrap = null; this.flow = false; this.docH = 0; this.maxScroll = 0; this.scroll = this.scrollT = 0;
       this.stanzaCount = 0; this.stanzaActive = 0; this.stanzaA = []; this.dimOn = false;
@@ -1568,6 +1642,7 @@ class Garden {
   }
   // clipboard text arrives whole (newlines, emoji, Indic clusters and all); nothing is flattened or dropped
   onPaste(e) {
+    if (this.embed) return;
     if (this.state.mode !== 'type' || this.frozen) return;
     const tgt = e.target;
     if (tgt && tgt !== this.inp && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return;
@@ -1602,7 +1677,7 @@ class Garden {
       if (typed) { this.stopReplay(true); this.insertText(typed); }
       return;
     }
-    if (this.state.mode !== 'type' || this._kd || this.frozen) { this.iv = this.composing ? el.value : S; if (!this.composing) el.value = S; return; }
+    if (this.embed || this.state.mode !== 'type' || this._kd || this.frozen) { this.iv = this.composing ? el.value : S; if (!this.composing) el.value = S; return; }
     const old = this.iv == null ? S : this.iv, cur = el.value;
     let p = 0; while (p < old.length && p < cur.length && old[p] === cur[p]) p++;
     let dels = old.length - p;
@@ -1623,7 +1698,7 @@ class Garden {
 
   // ---------- input ----------
   key(e) {
-    if (this.state.mode !== 'type') return;
+    if (this.embed || this.state.mode !== 'type') return;
     const tgt = e.target;
     if (tgt && tgt !== this.inp && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return;
     if (this._openPop) return;
@@ -1801,6 +1876,8 @@ class Garden {
       const cut = html.lastIndexOf('// ---------- background music');
       if (cut > -1) { const s = html.lastIndexOf('<script>', cut); if (s > -1) html = html.slice(0, s) + '</body>\n</html>\n'; }
       html = html.replace(/<div id="mp"[\s\S]*?<\/div>\s*/, '');
+      // the standalone copy lives outside /public, so self-hosted fonts point back at the live origin
+      html = html.replace(/url\("fonts\//g, 'url("' + location.origin + '/fonts/');
       const payload = {
         text,
         speedMs: this.replaySpeed,
@@ -1810,8 +1887,9 @@ class Garden {
       const data = JSON.stringify(payload).replace(/</g, '\\u003c');
       html = html.replace('<body>', '<body>\n<script id="rosemorie-data" type="application/json">' + data + '<\/script>');
       await this.dl(new Blob([html], { type: 'text/html' }), 'rosemorie-replay.html');
+      this.emitExport('live-html', 'done');
       this.toast('Live replay saved — open it to watch it type');
-    } catch (e) { this.toast('Could not build the replay file'); }
+    } catch (e) { this.emitExport('live-html', 'error', 'build'); this.toast('Could not build the replay file'); }
   }
   bootReplayText() {
     if (this._booted) return; this._booted = true;
@@ -2549,7 +2627,11 @@ class Garden {
   savePNG(full) {
     if (full && this.canScroll()) { this.saveFullPNG(); return; }
     this.paint(performance.now(), false);
-    this.cv.toBlob(b => b && this.dl(b, 'rosemorie.png'));
+    this.emitExport('png', 'started');
+    this.cv.toBlob(b => {
+      if (!b) { this.emitExport('png', 'error', 'Could not encode PNG'); return; }
+      this.dl(b, 'rosemorie.png'); this.emitExport('png', 'done');
+    });
   }
   // whole-poem PNG: a tall offscreen canvas in document coordinates, clamped gracefully to browser canvas limits
   saveFullPNG() {
@@ -2561,7 +2643,7 @@ class Garden {
       let scale = dpr, pw = Math.ceil(cssW * scale), ph = Math.ceil(cssH * scale);
       if (ph > MAXDIM) { scale *= MAXDIM / ph; pw = Math.ceil(cssW * scale); ph = Math.ceil(cssH * scale); }
       if (pw * ph > AREA) { scale *= Math.sqrt(AREA / (pw * ph)); pw = Math.ceil(cssW * scale); ph = Math.ceil(cssH * scale); }
-      if (!(pw > 0 && ph > 0 && scale > 0.02)) { this.toast('Could not size the full poem image', 3000); return; }
+      if (!(pw > 0 && ph > 0 && scale > 0.02)) { this.toast('Could not size the full poem image', 3000); this.emitExport('png-full', 'error', 'size'); return; }
       const shownRows = Math.max(1, Math.min(n, Math.floor((ph / scale - padT) / lh)));
       const c = document.createElement('canvas'); c.width = pw; c.height = ph;
       const g = c.getContext('2d');
@@ -2575,8 +2657,9 @@ class Garden {
       if (this.coloBase != null && !this.replaying) this.drawColophon(g, this.coloBase - top, S, lh, this.coloCompact, 1, cssW);
       this.normalizeFlow();
       c.toBlob(b => {
-        if (!b) { this.toast('Could not build the full image', 3000); return; }
+        if (!b) { this.toast('Could not build the full image', 3000); this.emitExport('png-full', 'error', 'encode'); return; }
         this.dl(b, 'rosemorie-poem.png');
+        this.emitExport('png-full', 'done');
         if (shownRows < n) this.toast(`Very long poem — saved the first ${shownRows} of ${n} lines (browser canvas limit)`, 4400);
         else this.toast(`Full poem saved · ${n} lines`, 2600);
       }, 'image/png');
@@ -2617,6 +2700,7 @@ class Garden {
     const body = parts.join('');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${style.bg}"/>${body}</svg>`;
     this.dl(new Blob([svg], { type: 'image/svg+xml' }), 'rosemorie.svg');
+    this.emitExport('svg', 'done');
   }
   fname() { return 'rosemorie-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
   async exportVideo() {
@@ -2677,6 +2761,41 @@ class Garden {
     return new Blob([...parts, ...cen, e.buffer], { type: 'application/zip' });
   }
 }
+
+// ---------- host bridge v1: versioned, same-origin only; mirrors lib/garden-bridge.ts ----------
+const Bridge = (() => {
+  const V = 1;
+  const STYLE_RE = /^[a-z0-9-]{1,40}$/;
+  const parentWin = window.parent && window.parent !== window ? window.parent : null;
+  const ownOrigin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : null;
+  const isObj = x => x !== null && typeof x === 'object';
+  const str = (x, max) => typeof x === 'string' && x.length <= max;
+  function fromHost(d) {
+    if (!isObj(d) || d.v !== V) return null;
+    if (d.type === 'host:config' && typeof d.embed === 'boolean') return { v: V, type: 'host:config', embed: d.embed };
+    if (d.type === 'host:set-style' && str(d.styleId, 40) && STYLE_RE.test(d.styleId)) return { v: V, type: 'host:set-style', styleId: d.styleId };
+    if (d.type === 'host:request-state') return { v: V, type: 'host:request-state' };
+    return null; // unknown or malformed payloads are ignored, never thrown
+  }
+  function emit(msg) {
+    if (!parentWin || !ownOrigin) return false;
+    try { parentWin.postMessage(msg, ownOrigin); return true; } catch (e) { return false; }
+  }
+  function onMessage(ev) {
+    if (!parentWin || ev.source !== parentWin) return;      // only the embedding window may talk to the garden
+    if (!ownOrigin || ev.origin !== ownOrigin) return;      // wrong origin: dropped
+    const m = fromHost(ev.data);
+    if (!m) return;
+    const G = window.__garden; if (!G) return;
+    try {
+      if (m.type === 'host:config') G.setEmbed(m.embed);
+      else if (m.type === 'host:set-style') G.setStyle(m.styleId, { persist: false });
+      else if (m.type === 'host:request-state') G.emitState();
+    } catch (e) {}
+  }
+  window.addEventListener('message', onMessage);
+  return { V, emit, active: () => !!(parentWin && ownOrigin) };
+})();
 
 window.__garden = new Garden();
 })();
