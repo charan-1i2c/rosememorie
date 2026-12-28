@@ -6,30 +6,28 @@
 <title>rosemorie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&family=Noto+Serif+Devanagari:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&family=Noto+Serif+Devanagari:wght@700&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:wght@600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
-a{color:#fff} a:hover{color:#FFB4A8}
+:root{--tg-bg:#000;--tg-vignette:#000;--tg-text:#fff;--tg-muted:#b9a8a4;--tg-accent:#ffb4a8;--tg-vine:#2242b8;--tg-petal:#ff1400;--tg-serif:'Playfair Display','Noto Serif Devanagari',Georgia,serif;--tg-serif-css:Playfair Display, Noto Serif Devanagari, Georgia, serif;--tg-panel:rgba(10,10,10,.92);--tg-border:rgba(185,168,164,.32)}
+html,body{margin:0;height:100%;background:var(--tg-bg,#000);overflow:hidden;overscroll-behavior:none}
+a{color:#fff} a:hover{color:var(--tg-accent,#FFB4A8)}
 input[type=range]{accent-color:#FFFFFF}
-[data-tg="app"]{position:fixed;inset:0;background:#000;cursor:text;font-family:'DM Mono',ui-monospace,monospace;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-tg="app"]{position:fixed;inset:0;background:var(--tg-bg,#000);cursor:text;font-family:'DM Mono',ui-monospace,monospace;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 [data-tg="app"] button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!important;bottom:auto!important;height:var(--tg-h,100%)!important}
-[data-tg="modes"]{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:5;display:flex;gap:4px;padding:4px;border:1px solid #2A2A2A;border-radius:999px;background:#000}
+[data-tg="modes"]{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:5;display:flex;gap:4px;padding:4px;border:1px solid var(--tg-border,#2A2A2A);border-radius:999px;background:var(--tg-panel,#000)}
 [data-tg="modes"] button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer}
 [data-tg="bar"]{position:absolute;left:calc(24px + env(safe-area-inset-left));right:calc(24px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.04em;opacity:.6}
 [data-tg="hints"]{display:flex;gap:20px;flex-wrap:wrap}
 [data-tg="ctrls"]{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:0}
-[data-tg="pal"]{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid #3A3A3A;border-radius:999px}
-[data-tg="sw"]{width:22px;height:22px;padding:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s}
-[data-tg="sw"]:hover{transform:scale(1.15)!important}
-[data-tg="dot"]{width:10px;height:10px;border-radius:999px}
-[data-tg="btn"]{background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
-[data-tg="btn"]:hover{border-color:#fff;color:#fff}
+[data-tg="btn"]{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--tg-border,#3A3A3A);color:var(--tg-muted,#BDBDBD);font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
+[data-tg="btn"]:hover{border-color:var(--tg-accent,#fff);color:var(--tg-text,#fff)}
 [data-tg="btn"][aria-pressed="true"]{background:#EDEDED;border-color:#EDEDED;color:#000}
 [data-tg="btn"][aria-pressed="true"]:hover{background:#fff;border-color:#fff;color:#000}
-[data-tg="seg"]{display:flex;align-items:stretch;border:1px solid #3A3A3A;border-radius:999px;overflow:hidden;flex:none}
-[data-tg="seg"] button{border:0;border-radius:0;background:transparent;color:#BDBDBD;font:inherit;font-size:12px;letter-spacing:inherit;padding:8px 10px;cursor:pointer;white-space:nowrap}
-[data-tg="seg"] button:hover{color:#fff}
+[data-tg="btn"] .tdot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--tg-petal,#ff1400);box-shadow:0 0 0 1px var(--tg-border,rgba(255,255,255,.25));flex:none}
+[data-tg="seg"]{display:flex;align-items:stretch;border:1px solid var(--tg-border,#3A3A3A);border-radius:999px;overflow:hidden;flex:none}
+[data-tg="seg"] button{border:0;border-radius:0;background:transparent;color:var(--tg-muted,#BDBDBD);font:inherit;font-size:12px;letter-spacing:inherit;padding:8px 10px;cursor:pointer;white-space:nowrap}
+[data-tg="seg"] button:hover{color:var(--tg-text,#fff)}
 [data-tg="seg"] button.on{background:#fff;color:#000}
 [data-tg="seg"] button.on:hover{color:#000}
 [data-tg="coarse"]{display:none}
@@ -39,8 +37,8 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 [data-tg="panel"]{border-right:1px solid #1E1E1E;overflow-y:auto;overflow-x:hidden;padding:24px 22px 32px;display:flex;flex-direction:column;gap:26px;background:#0A0A0A}
 [data-tg="panel"] .col{display:flex;flex-direction:column;gap:10px}
 [data-tg="panel"] .lab{color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
-[data-tg="panel"] .serif{font-family:'Playfair Display',Georgia,serif;font-weight:700}
-[data-tg="ptext"]{display:block;width:100%;box-sizing:border-box;min-height:56px;line-height:1.35;resize:vertical;background:#000;border:1px solid #2A2A2A;border-radius:10px;color:#fff;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}
+[data-tg="panel"] .serif{font-family:var(--tg-serif,'Playfair Display',Georgia,serif);font-weight:700}
+[data-tg="ptext"]{display:block;width:100%;box-sizing:border-box;min-height:56px;line-height:1.35;resize:vertical;background:#000;border:1px solid #2A2A2A;border-radius:10px;color:#fff;font-family:var(--tg-serif,'Playfair Display',Georgia,serif);font-weight:700;font-size:22px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}
 [data-tg="ptext"]:focus{border-color:#fff}
 .pbtn{background:transparent;border:1px solid #2A2A2A;color:#EDEDED;font:inherit;padding:8px 12px;border-radius:999px;cursor:pointer}
 .pbtn:hover{border-color:#fff}
@@ -98,6 +96,35 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 [data-tg="fz"] button:hover{color:#fff;background:#1E1E1E}
 [data-tg="tst"]{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;max-width:min(520px,calc(100vw - 32px));box-sizing:border-box;padding:8px 16px;border:1px solid #2A2A2A;border-radius:18px;background:rgba(10,10,10,.86);font-size:12px;letter-spacing:.04em;line-height:1.45;text-align:center;color:#EDEDED;opacity:0;pointer-events:none;transition:opacity .3s}
 [data-tg="tst"].on{opacity:1}
+/* Style catalog + signature popovers */
+[data-tg="pop"]{position:absolute;right:calc(24px + env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));z-index:8;box-sizing:border-box;width:min(304px,calc(100vw - 32px));padding:10px;border:1px solid var(--tg-border,#2A2A2A);border-radius:18px;background:var(--tg-panel,rgba(10,10,10,.92));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--tg-text,#EDEDED);font-family:'DM Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.04em;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+[data-tg="pop"][hidden]{display:none}
+[data-tg="pop"] .ph{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 8px;color:var(--tg-muted,#8C8C8C);font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+[data-tg="pop"] .ph button{border:0;background:transparent;color:var(--tg-muted,#8C8C8C);font:inherit;font-size:16px;line-height:1;padding:2px 5px;border-radius:999px;cursor:pointer}
+[data-tg="pop"] .ph button:hover{color:var(--tg-text,#fff)}
+[data-tg="pop"] .srow{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--tg-text,#EDEDED);font:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
+[data-tg="pop"] .srow:hover{background:rgba(255,255,255,.05)}
+[data-tg="pop"] .srow[aria-pressed="true"]{border-color:var(--tg-accent,#FFB4A8)}
+[data-tg="pop"] .sdot{width:22px;height:22px;border-radius:999px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--tg-border,rgba(255,255,255,.25));box-sizing:border-box}
+[data-tg="pop"] .sdot i{width:8px;height:8px;border-radius:999px;display:block}
+[data-tg="pop"] .snm{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.2}
+[data-tg="pop"] .sgl{font-size:19px;line-height:1;flex:none;font-weight:700}
+[data-tg="pop"] .frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 6px}
+[data-tg="pop"] .frow + .frow{border-top:1px solid var(--tg-border,rgba(255,255,255,.14))}
+[data-tg="pop"] .flab{display:block;padding:2px 6px 6px;color:var(--tg-muted,#8C8C8C);font-size:11px}
+[data-tg="pop"] .fin{display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:9px 10px;border-radius:10px;border:1px solid var(--tg-border,#2A2A2A);background:rgba(0,0,0,.28);color:var(--tg-text,#F2E6DA);font-family:var(--tg-serif,'Playfair Display',Georgia,serif);font-weight:700;font-size:16px;letter-spacing:.02em;outline:none;-webkit-user-select:text;user-select:text}
+[data-tg="pop"] .fin:focus{border-color:var(--tg-accent,#FFB4A8)}
+[data-tg="pop"] .fin::placeholder{color:var(--tg-muted,#8C8C8C);opacity:.75}
+[data-tg="pop"] .sw{position:relative;width:38px;height:22px;flex:none;padding:0;border-radius:999px;border:1px solid var(--tg-border,#3A3A3A);background:transparent;cursor:pointer;transition:background .2s,border-color .2s}
+[data-tg="pop"] .sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:999px;background:var(--tg-muted,#8C8C8C);transition:transform .2s,background .2s}
+[data-tg="pop"] .sw[aria-checked="true"]{background:var(--tg-accent,#FFB4A8);border-color:var(--tg-accent,#FFB4A8)}
+[data-tg="pop"] .sw[aria-checked="true"]::after{transform:translateX(16px);background:var(--tg-bg,#000)}
+@media (max-width:600px){
+  [data-tg="pop"]{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));width:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){
+  [data-tg="pop"] .sw,[data-tg="pop"] .sw::after{transition:none}
+}
 </style>
 </head>
 <body>
@@ -125,7 +152,9 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
       <span id="hscroll" style="display:none">scroll to read</span>
     </div>
     <div data-tg="ctrls">
-      <div data-tg="pal" id="barpal"></div>
+      <button data-tg="btn" id="bstyle" aria-haspopup="dialog" aria-expanded="false" aria-controls="stylePop" title="Style catalog">Style</button>
+      <button data-tg="btn" id="bfocus" aria-pressed="true" aria-label="Focus mode" title="Focus mode — dims stanzas other than the one you are writing">Focus</button>
+      <button data-tg="btn" id="bsig" aria-haspopup="dialog" aria-expanded="false" aria-controls="sigPop" title="Signature and date">Signature</button>
       <button data-tg="btn" id="bpng">PNG</button>
       <button data-tg="btn" id="bpngf" style="display:none" title="Export the whole poem as one tall PNG">PNG full</button>
       <button data-tg="btn" id="bsvg">SVG</button>
@@ -143,6 +172,9 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
       <button data-tg="btn" id="bhml" aria-label="Download standalone live replay HTML">Live HTML</button>
     </div>
   </div>
+
+  <div data-tg="pop" id="stylePop" role="dialog" aria-label="Style catalog" hidden></div>
+  <div data-tg="pop" id="sigPop" role="dialog" aria-label="Signature and date" hidden></div>
 
   <div data-tg="fz" id="fz"><span>Frozen</span><span>·</span><button id="fzx" type="button">Export Artwork</button><span>·</span><button id="fzr" type="button">Resume Garden</button></div>
   <div data-tg="tst" id="tst" role="status"></div>
@@ -184,7 +216,7 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
         <div id="ppace" class="note"></div>
       </div>
       <div class="col">
-        <div class="lab">Palette</div>
+        <div class="lab">Style</div>
         <div id="pgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
       </div>
       <div class="col" style="border-top:1px solid #1E1E1E;padding-top:20px">
@@ -311,11 +343,71 @@ class StreamReplay {
   cancelLoop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
 }
 
+// ---------- paired style catalog: theme + typography + botany ----------
+// Midnight Rose locks the original RoseMemoire palette, ripple mist and Playfair serif so the first load is unchanged.
+const STYLES = {
+  'midnight-rose': {
+    id: 'midnight-rose', name: 'Midnight Rose',
+    serif: '"Playfair Display","Noto Serif Devanagari",Georgia,serif',
+    serifCss: 'Playfair Display, Noto Serif Devanagari, Georgia, serif',
+    faces: ['Playfair Display', 'Noto Serif Devanagari'],
+    bg: '#000000', vignette: '#000000', text: '#FFFFFF', muted: '#B9A8A4',
+    vine: '#2242B8', tip: '#3D6CFF', petal: '#FF1400', line: '#FFB4A8', vein: '#000000',
+    ripple: [[184, 29, 58], [96, 22, 52]]
+  },
+  'monsoon-slate': {
+    id: 'monsoon-slate', name: 'Monsoon Slate',
+    serif: '"Cormorant Garamond","Palatino Linotype",Georgia,serif',
+    serifCss: 'Cormorant Garamond, Palatino Linotype, Georgia, serif',
+    faces: ['Cormorant Garamond'],
+    bg: '#070C10', vignette: '#030609', text: '#E6EEF2', muted: '#8AA2AD',
+    vine: '#163845', tip: '#2A5E70', petal: '#CBD8E0', line: '#6E8EA1', vein: '#2C4F5E',
+    ripple: [[110, 142, 161], [58, 84, 102]]
+  },
+  'candlelight-umber': {
+    id: 'candlelight-umber', name: 'Candlelight Umber',
+    serif: '"EB Garamond","Garamond","Iowan Old Style",Georgia,serif',
+    serifCss: 'EB Garamond, Garamond, Iowan Old Style, Georgia, serif',
+    faces: ['EB Garamond'],
+    bg: '#0E0A08', vignette: '#060403', text: '#F2E6DA', muted: '#A98F7D',
+    vine: '#3B281E', tip: '#614231', petal: '#7A2835', line: '#9E444E', vein: '#4A1721',
+    ripple: [[158, 68, 78], [84, 36, 44]]
+  },
+  'moonlit-ivory': {
+    id: 'moonlit-ivory', name: 'Moonlit Ivory',
+    serif: '"Libre Baskerville","Baskerville","Times New Roman",serif',
+    serifCss: 'Libre Baskerville, Baskerville, Times New Roman, serif',
+    faces: ['Libre Baskerville'],
+    bg: '#141518', vignette: '#09090B', text: '#F4F1EB', muted: '#9E9A92',
+    vine: '#2D3138', tip: '#4E535E', petal: '#EDE8DE', line: '#CFC7B8', vein: '#8A857C',
+    ripple: [[220, 214, 200], [134, 130, 122]]
+  }
+};
+const STYLE_IDS = Object.keys(STYLES);
+const DEFAULT_STYLE = 'midnight-rose';
+const COLOPHON_DEFAULT = { showColophon: true, authorName: 'charan sishta', showDate: true };
+
 class Garden {
   constructor() {
     this.props = { boil: true, recoil: 20, density: 1, showHint: true };
-    // Playfair carries the Latin type; Noto Serif Devanagari is the glyph fallback for Indic script (other scripts use the OS serif fallback)
-    this.F = '"Playfair Display","Noto Serif Devanagari",Georgia,serif';
+    let styleId = DEFAULT_STYLE;
+    try { const saved = localStorage.getItem('rosemorie-style'); if (saved && STYLES[saved]) styleId = saved; } catch (e) {}
+    // the active preset supplies the serif stack used by canvas text and metrics
+    this.F = STYLES[styleId].serif;
+    this.colophon = Object.assign({}, COLOPHON_DEFAULT);
+    try {
+      const raw = localStorage.getItem('rosemorie-colophon');
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          if (typeof d.showColophon === 'boolean') this.colophon.showColophon = d.showColophon;
+          if (typeof d.authorName === 'string') this.colophon.authorName = d.authorName.replace(/[\r\n]+/g, ' ').slice(0, 80);
+          if (typeof d.showDate === 'boolean') this.colophon.showDate = d.showDate;
+        }
+      }
+    } catch (e) {}
+    this.focus = true;
+    try { if (localStorage.getItem('rosemorie-focus') === 'off') this.focus = false; } catch (e) {}
     this.SENT = String.fromCharCode(0x200b); // kept in the hidden field so Backspace on an empty field still reports
   // T is the authored pass length: the pace each motion was tuned at, and the timeline posterDraw replays
   this.PRESETS = [
@@ -327,19 +419,6 @@ class Garden {
   { id: 'scatter', label: 'Scatter', sub: 'Random bloom, fade', T: 6000 },
   { id: 'visit', label: 'Visitor', sub: 'Butterfly drops by', T: 7000 }
   ];
-    // name, background, flower, stem & leaf, flower line, type
-    this.PAL = [
-      ['Rose noir', '#000000', '#FF1400', '#2242B8', '#FFB4A8', '#FFFFFF', '#3D6CFF'],
-      ['Paper', '#F3EEE4', '#FF3B1F', '#1C2B8F', '#FFD2C4', '#111111'],
-      ['Midnight', '#0D1B4C', '#FF5A4E', '#9FB4FF', '#FFD6CF', '#FFFFFF'],
-      ['Citrus', '#0E1A12', '#FF8A00', '#1FA463', '#FFE2B8', '#FFF6E8'],
-      ['Orchid', '#140A1F', '#E63CFF', '#2FB8A6', '#F9D1FF', '#FFFFFF'],
-      ['Moss', '#133A2A', '#FFB7C5', '#7FD18B', '#FFFFFF', '#F6F1E7'],
-      ['Tomato', '#FF1400', '#FFF1E0', '#0B0B0B', '#FF1400', '#000000'],
-      ['Butter', '#FFE9A8', '#E4002B', '#0F5132', '#FFC2C2', '#1A1A1A'],
-      ['Blush', '#FAD4D8', '#C8102E', '#274690', '#FFE3E6', '#1A1A1A'],
-      ['Mono', '#000000', '#F2F2F2', '#6E6E6E', '#000000', '#FFFFFF']
-    ];
     // poster shapes: the picker sets the sheet's pixel size and the choice is remembered as the visitor's default
     this.RATIOS = [
       { id: '1:1', label: 'Square', w: 1080, h: 1080 },
@@ -352,7 +431,7 @@ class Garden {
     ];
     let ratio = '1:1';
     try { const saved = localStorage.getItem('rosemorie-poster-ratio'); if (saved && this.RATIOS.some(r => r.id === saved)) ratio = saved; } catch (e) {}
-    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, loop: 30, pspeed: 1, ratio, status: '', busy: false };
+    this.state = { mode: 'type', preset: 'breathe', style: styleId, text: 'in bloom', seed: 7, loop: 30, pspeed: 1, ratio, status: '', busy: false };
     this.$ = id => document.getElementById(id);
     this.cv = this.$('cv'); this.inp = this.$('inp'); this.pcv = this.$('pcv');
     this.init();
@@ -366,6 +445,11 @@ class Garden {
     this._wrap = null; this._lsig = ''; this._recLo = null; this._recHi = null; this._hasDead = false;
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
     this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
+    this._openPop = null;
+    // stanza focus + colophon runtime state (eased in the garden's single rAF loop)
+    this.stanzaA = []; this.stanzaCount = 0; this.stanzaActive = 0; this.dimOn = false;
+    this.coloA = 0; this.coloBase = null; this.coloCompact = true;
+    this.applyStyleVars();
     this.g = this.cv.getContext('2d');
     this.fa = {}; this.mx = null; this.flies = []; this.perch = []; this.gifts = []; this.peers = new Map();
     this.bloom = true; this.pulses = []; this._pulseAt = 0;
@@ -401,12 +485,23 @@ class Garden {
     if (this.vv && this.touch) { this.vv.addEventListener('resize', () => this.syncVV()); this.vv.addEventListener('scroll', () => this.syncVV()); this.syncVV(); }
     // app-level pointer handling
     const app = this.$('app');
+    // popovers close on an outside press or Escape; Escape is captured first so the garden does not also react to it
+    document.addEventListener('pointerdown', e => {
+      if (!this._openPop) return;
+      const t = e.target;
+      if (t && t.closest && (t.closest('[data-tg="pop"]') || t.id === 'bstyle' || t.id === 'bsig')) return;
+      this.closePops();
+    }, true);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this._openPop) { e.preventDefault(); e.stopPropagation(); this.closePops('trigger'); }
+    }, true);
     app.addEventListener('pointerdown', ev => {
       if (this.state.mode !== 'type') return;
       const touch = ev.pointerType && ev.pointerType !== 'mouse', onCanvas = ev.target === this.cv;
+      const inPop = !!(ev.target && ev.target.closest && ev.target.closest('[data-tg="pop"]'));
       // touch: leave focus (and the keyboard) where it is while tapping; the tap's click opens the keyboard
-      if (touch) { if (ev.cancelable && (onCanvas || (ev.target.closest && ev.target.closest('button')))) ev.preventDefault(); }
-      else this.inp.focus({ preventScroll: true });
+      if (touch) { if (!inPop && ev.cancelable && (onCanvas || (ev.target.closest && ev.target.closest('button')))) ev.preventDefault(); }
+      else if (!inPop) this.inp.focus({ preventScroll: true });
       if (onCanvas && this.canScroll()) {
         this._drag = { id: ev.pointerId, y: ev.clientY, s: this.scrollT, moved: false, touch };
         try { this.cv.setPointerCapture(ev.pointerId); } catch (err) {}
@@ -451,8 +546,8 @@ class Garden {
       }
     });
     const bootReplay = () => this.bootReplayText();
-    if (document.fonts) Promise.all([document.fonts.load('700 100px "Playfair Display"'), document.fonts.load('700 100px "Noto Serif Devanagari"')]).then(() => { this.cache = {}; this.layout(true); this.buildPoster(); this.ui(); this.syncScrim(); bootReplay(); }).catch(bootReplay);
-    else bootReplay();
+    // load every catalog serif once (display=swap keeps system fallbacks crisp); a stalled font never blocks boot
+    this.loadFonts(() => { this.cache = {}; this._wrap = null; this._lsig = ''; this.layout(true); this.buildPoster(); this.ui(); this.syncScrim(); bootReplay(); });
     this.vmime = typeof MediaRecorder !== 'undefined' ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
     this.buildPoster();
     this.ui();
@@ -469,27 +564,63 @@ class Garden {
     this.modeBtns = [['type', 'Type'], ['poster', 'Poster']].map(([id, label]) => {
       const b = document.createElement('button'); b.textContent = label;
       b.addEventListener('click', () => {
+        S.closePops();
         if (id === 'poster' && S.state.mode !== 'poster') { S.stopReplay(true); S.upd({ mode: 'poster', text: S.liveText() || S.state.text }); }
         else if (id === 'type') S.setS({ mode: 'type' }, () => { S.resize(); S.inp.focus({ preventScroll: true }); });
       });
       this.$('modes').appendChild(b); return { id, b };
     });
-    this.swBtns = []; this.pgBtns = [];
-    this.PAL.forEach((p, i) => {
-      const b = document.createElement('button');
-      b.setAttribute('data-tg', 'sw'); b.setAttribute('aria-label', p[0]); b.title = p[0];
-      b.innerHTML = '<span data-tg="dot"></span>';
-      b.firstChild.style.background = p[2];
-      b.addEventListener('click', e => { e.stopPropagation(); S.setS({ palette: i }, () => S.refocus()); });
-      this.$('barpal').appendChild(b); this.swBtns.push(b);
-      const c = document.createElement('button'); c.className = 'pal'; c.setAttribute('aria-label', p[0]);
+    // style cards inside the Poster panel share the same catalog and selection as the Type toolbar
+    this.pgBtns = [];
+    STYLE_IDS.forEach(id => {
+      const st = STYLES[id];
+      const c = document.createElement('button'); c.className = 'pal'; c.type = 'button';
+      c.setAttribute('aria-pressed', 'false');
       c.innerHTML = '<span class="chip"><i style="width:18px;height:18px"></i><i style="width:12px;height:12px;margin-left:-4px"></i><span class="serif" style="font-size:18px;margin-left:8px">Aa</span></span><span class="nm"></span>';
       const chip = c.firstChild, dots = chip.querySelectorAll('i');
-      chip.style.background = p[1]; dots[0].style.background = p[2]; dots[1].style.background = p[3]; chip.lastChild.style.color = p[5];
-      c.lastChild.textContent = p[0];
-      c.addEventListener('click', () => S.setS({ palette: i }));
+      chip.style.background = st.bg; dots[0].style.background = st.petal; dots[1].style.background = st.vine; chip.lastChild.style.color = st.text;
+      c.lastChild.textContent = st.name;
+      c.addEventListener('click', () => S.setStyle(id));
       this.$('pgrid').appendChild(c); this.pgBtns.push(c);
     });
+    // Style picker popover: four named presets with colour dot + serif sample
+    const styleBtn = this.$('bstyle');
+    if (styleBtn) styleBtn.innerHTML = '<span class="tdot" aria-hidden="true"></span>Style';
+    this.stylePop = this.$('stylePop'); this.sigPop = this.$('sigPop');
+    this.styleRows = [];
+    this.stylePop.innerHTML = '<div class="ph"><span>Style</span><button type="button" data-close aria-label="Close style picker">×</button></div>';
+    STYLE_IDS.forEach(id => {
+      const st = STYLES[id];
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'srow';
+      b.innerHTML = '<span class="sdot" aria-hidden="true"><i></i></span><span class="snm"></span><span class="sgl" aria-hidden="true">Aa</span>';
+      b.querySelector('.sdot').style.background = st.bg;
+      b.querySelector('.sdot i').style.background = st.petal;
+      const nm = b.querySelector('.snm'); nm.textContent = st.name; nm.style.fontFamily = st.serif;
+      const gl = b.querySelector('.sgl'); gl.style.fontFamily = st.serif; gl.style.color = st.text;
+      b.addEventListener('click', () => S.setStyle(id));
+      this.stylePop.appendChild(b); this.styleRows.push({ id, b });
+    });
+    // Signature popover: show toggle, author field, include-date toggle
+    this.sigPop.innerHTML = '<div class="ph"><span>Signature</span><button type="button" data-close aria-label="Close signature settings">×</button></div>' +
+      '<div class="frow"><span>Show signature</span><button type="button" class="sw" id="sigShow" role="switch" aria-checked="true" aria-label="Show signature"></button></div>' +
+      '<label class="flab" for="sigAuthor">Author</label>' +
+      '<input class="fin" id="sigAuthor" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Your name" aria-label="Author name">' +
+      '<div class="frow"><span>Include date</span><button type="button" class="sw" id="sigDate" role="switch" aria-checked="true" aria-label="Include date"></button></div>';
+    Array.from(this.$('app').querySelectorAll('[data-tg="pop"] [data-close]')).forEach(b => b.addEventListener('click', () => S.closePops('trigger')));
+    this.$('sigShow').addEventListener('click', () => S.setColophon({ showColophon: !S.colophon.showColophon }));
+    this.$('sigDate').addEventListener('click', () => S.setColophon({ showDate: !S.colophon.showDate }));
+    const au = this.$('sigAuthor');
+    au.addEventListener('input', () => {
+      S.colophon.authorName = au.value.replace(/[\r\n]+/g, ' ').slice(0, 80);
+      S.saveColophon(); S.afterColophonChange();
+    });
+    au.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); au.blur(); }
+    });
+    au.addEventListener('blur', () => S.commitAuthor());
+    styleBtn.addEventListener('click', () => S.togglePop('stylePop'));
+    this.$('bsig').addEventListener('click', () => S.togglePop('sigPop'));
+    this.$('bfocus').addEventListener('click', () => { S.setFocus(!S.focus); S.refocus(); });
     this.prBtns = this.PRESETS.map(p => {
       const b = document.createElement('button'); b.className = 'preset';
       b.innerHTML = '<span style="font-size:13px"></span><span></span>';
@@ -543,6 +674,254 @@ class Garden {
     this.$('blnk').addEventListener('click', () => { this.copyReplayLink(); this.refocus(); });
     this.$('bhml').addEventListener('click', () => { this.downloadReplayHTML(); this.refocus(); });
   }
+
+  // ---------- style catalog + typography sync ----------
+  style() { return STYLES[this.state.style] || STYLES[DEFAULT_STYLE]; }
+  hexToRgb(hex) { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : [0, 0, 0]; }
+  applyStyleVars() {
+    const s = this.style(), de = document.documentElement, bg = this.hexToRgb(s.bg), mu = this.hexToRgb(s.muted);
+    const set = (k, v) => de.style.setProperty(k, v);
+    set('--tg-bg', s.bg); set('--tg-vignette', s.vignette); set('--tg-text', s.text); set('--tg-muted', s.muted);
+    set('--tg-accent', s.line); set('--tg-vine', s.vine); set('--tg-petal', s.petal);
+    set('--tg-serif', s.serif); set('--tg-serif-css', s.serifCss);
+    set('--tg-panel', `rgba(${bg[0]},${bg[1]},${bg[2]},.92)`);
+    set('--tg-border', `rgba(${mu[0]},${mu[1]},${mu[2]},.32)`);
+  }
+  // live style switch: swap palette, font and ripple tint, then rebuild wrapping/scroll bounds without touching the text or garden
+  setStyle(id, opts) {
+    const st = STYLES[id] || STYLES[DEFAULT_STYLE];
+    if (!opts || opts.persist !== false) { try { localStorage.setItem('rosemorie-style', st.id); } catch (e) {} }
+    const was = this.state.style;
+    this.state.style = st.id;
+    this.F = st.serif;
+    this.applyStyleVars();
+    this._vg = null; this._recLo = null; this._recHi = null;
+    this.cache = {}; this._wrap = null; this._lsig = '';
+    if (this.W) this.layout(true);
+    if (this.g) this.buildPoster();
+    this.ui();
+    if (was !== st.id || !this._styleFontsSeen || this._styleFontsSeen !== st.id) { this._styleFontsSeen = st.id; this.ensureFonts(st); }
+    return st.id;
+  }
+  // load every catalog serif once; a stalled font never blocks boot, and a late arrival still refreshes metrics
+  loadFonts(cb) {
+    let fired = false;
+    const done = () => { if (fired) return; fired = true; cb(); };
+    if (!document.fonts || !document.fonts.load) { done(); return; }
+    const faces = [];
+    for (const k in STYLES) for (const f of (STYLES[k].faces || [])) if (faces.indexOf(f) < 0) faces.push(f);
+    const refresh = () => {
+      this._vg = null;
+      this.cache = {}; this._wrap = null; this._lsig = '';
+      if (!this.W) return;
+      this.layout(true); this.buildPoster(); this.ui();
+    };
+    const timer = setTimeout(done, 1600);
+    Promise.all(faces.map(f => document.fonts.load('700 100px "' + f + '"', 'Aa').catch(() => null))).then(() => {
+      const late = fired; clearTimeout(timer); done(); if (late) refresh();
+    }).catch(() => { clearTimeout(timer); done(); });
+    if (document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(() => { if (fired) refresh(); }).catch(() => {});
+  }
+  // a style switch or late font load invalidates cached glyph widths and line wrapping so text never overlaps or clips
+  ensureFonts(st) {
+    if (!st || !document.fonts || !document.fonts.load) return;
+    const faces = st.faces || [];
+    Promise.all(faces.map(f => document.fonts.load('700 100px "' + f + '"', 'Aa').catch(() => null))).then(() => {
+      if (this.state.style !== st.id) return;
+      this._vg = null; this._recLo = null; this._recHi = null;
+      this.cache = {}; this._wrap = null; this._lsig = '';
+      if (!this.W) return;
+      this.layout(true); this.buildPoster(); this.ui();
+    }).catch(() => {});
+  }
+  styleUI() {
+    const id = this.style().id;
+    if (this.styleRows) this.styleRows.forEach(r => r.b.setAttribute('aria-pressed', r.id === id ? 'true' : 'false'));
+    if (this.pgBtns) this.pgBtns.forEach((b, i) => { const on = STYLE_IDS[i] === id; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.style.borderColor = on ? 'var(--tg-accent)' : '#2A2A2A'; });
+    const b = this.$('bstyle');
+    if (b) { b.setAttribute('aria-label', 'Style: ' + this.style().name); b.title = 'Style · ' + this.style().name; }
+  }
+
+  // ---------- stanza-aware focus mode ----------
+  focusUI() {
+    const b = this.$('bfocus'); if (!b) return;
+    b.setAttribute('aria-pressed', this.focus ? 'true' : 'false');
+    b.title = this.focus ? 'Focus mode on — dims stanzas other than the one you are writing' : 'Focus mode off — all stanzas at full strength';
+  }
+  setFocus(on) {
+    this.focus = !!on;
+    try { localStorage.setItem('rosemorie-focus', this.focus ? 'on' : 'off'); } catch (e) {}
+    this.focusUI();
+  }
+  // groups live letters into stanzas: a logical line with only whitespace separates stanzas (and wrapped rows keep their stanza)
+  computeStanzas(A) {
+    const lines = []; let start = 0;
+    for (let i = 0; i <= A.length; i++) {
+      if (i === A.length || A[i].ch === '\n') {
+        let blank = true;
+        for (let k = start; k < i; k++) { const c = A[k].ch; if (c !== ' ' && c !== '\t') { blank = false; break; } }
+        lines.push({ start, end: i, nl: i < A.length ? A[i] : null, blank });
+        start = i + 1;
+      }
+    }
+    let st = -1, prevBlank = true, active = 0;
+    for (const ln of lines) {
+      if (ln.blank) {
+        prevBlank = true;
+        const s = Math.max(0, st);
+        for (let k = ln.start; k < ln.end; k++) A[k].stanza = s;
+        if (ln.nl) ln.nl.stanza = s;
+        continue;
+      }
+      if (prevBlank) st++;
+      prevBlank = false;
+      const s = Math.max(0, st);
+      for (let k = ln.start; k < ln.end; k++) A[k].stanza = s;
+      if (ln.nl) ln.nl.stanza = s;
+      active = s;
+    }
+    return { count: st + 1, active };
+  }
+  prepStanzaA() {
+    const n = this.stanzaCount || 0, A = this.stanzaA || (this.stanzaA = []);
+    while (A.length < n) A.push(1);
+    if (A.length > n) A.length = n;
+  }
+  // eased per-stanza alpha inside the existing shared rAF loop; reduced motion snaps instead of fading
+  updateStanzaA(dt) {
+    const n = this.stanzaCount || 0;
+    const dim = !!(this.focus && n >= 2);
+    this.dimOn = dim && this.state.mode === 'type';
+    if (!n) return;
+    const k = this.reduce ? 1 : 1 - Math.exp(-Math.max(0, dt) / 150);
+    for (let i = 0; i < n; i++) {
+      const cur = this.stanzaA[i] == null ? 1 : this.stanzaA[i];
+      const tgt = (dim && i !== this.stanzaActive) ? 0.48 : 1;
+      let nv = cur + (tgt - cur) * k;
+      if (Math.abs(tgt - nv) < 0.005) nv = tgt;
+      this.stanzaA[i] = nv;
+    }
+  }
+
+  // ---------- author colophon ----------
+  dateText() {
+    const now = new Date(), key = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate();
+    if (this._dateKey === key && this._dateStr) return this._dateStr;
+    let s = '';
+    try { s = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) { s = ''; }
+    this._dateKey = key; this._dateStr = s;
+    return s;
+  }
+  coloState(poem) {
+    const c = this.colophon || COLOPHON_DEFAULT;
+    const author = c.showColophon ? String(c.authorName == null ? '' : c.authorName).replace(/\s+/g, ' ').trim() : '';
+    const date = c.showColophon && c.showDate ? this.dateText() : '';
+    return { on: !!(poem && c.showColophon && (author || date)), author, date };
+  }
+  // colophon geometry relative to the final wrapped baseline. compact = display/poster spacing; airy (flow) = 1.7 line heights of breathing room.
+  // the signature stays proportional to the reading body (never the giant display headline), so it remains a restrained footer
+  colophonBlock(S, lh, compact, poem, W) {
+    const c = this.coloState(poem);
+    if (!c.on || !(S > 0) || !(lh > 0)) return { on: false, h: 0, author: '', date: '' };
+    const airy = compact === false;
+    const ref = W ? Math.min(S, Math.max(18, W * 0.06)) : S;
+    const aS = ref * 0.76, dS = ref * 0.60;
+    const gap = lh * (airy ? 1.7 : 0.18);
+    const divH = Math.max(1, S * 0.02);
+    const divW = Math.max(48, Math.min(64, S * 1.4));
+    const aStep = lh * (airy ? 0.58 : 0.32);
+    const dStep = lh * (airy ? 0.40 : 0.28);
+    let y = gap + divH, authorBase = null, dateBase = null;
+    if (c.author) { y += aStep; authorBase = y; y += c.date ? 0 : aS * 0.45; }
+    if (c.date) { y += c.author ? dStep : aStep; dateBase = y; y += dS * 0.45; }
+    return { on: true, author: c.author, date: c.date, aS, dS, divH, divW, divY: gap, authorBase, dateBase, h: y };
+  }
+  trackedFit(text, size, track, maxW) {
+    const chars = Array.from(text);
+    let w = 0;
+    for (let i = 0; i < chars.length; i++) { w += this.mw(chars[i]) * size; if (i < chars.length - 1) w += track; }
+    if (w > maxW && w > 0) { const f = maxW / w; size *= f; track *= f; w = maxW; }
+    return { size, track, width: w };
+  }
+  colophonGeometry(baseY, S, lh, compact, W) {
+    const width = W || this.W || 0;
+    const b = this.colophonBlock(S, lh, compact, true, width);
+    if (!b.on) return null;
+    const maxW = Math.max(120, Math.min(width * 0.8, 980));
+    const authorFit = b.author ? this.trackedFit(b.author, b.aS, b.aS * 0.14, maxW) : null;
+    const dateFit = b.date ? this.trackedFit(b.date, b.dS, b.dS * 0.08, maxW) : null;
+    return {
+      on: true, author: b.author, date: b.date, divW: b.divW, divH: b.divH, divTop: baseY + b.divY,
+      authorFit, dateFit, authorY: b.authorBase != null ? baseY + b.authorBase : null,
+      dateY: b.dateBase != null ? baseY + b.dateBase : null, cx: width / 2, maxW
+    };
+  }
+  drawTracked(g, text, cx, baseY, size, color, track) {
+    const chars = Array.from(text), ws = chars.map(ch => this.mw(ch) * size);
+    let w = 0; for (let i = 0; i < chars.length; i++) { w += ws[i]; if (i < chars.length - 1) w += track; }
+    let x = cx - w / 2;
+    g.font = `700 ${size}px ${this.F}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = color;
+    for (let i = 0; i < chars.length; i++) { g.fillText(chars[i], x, baseY); x += ws[i] + track; }
+  }
+  drawColophon(g, baseY, S, lh, compact, alpha, W) {
+    if (!(alpha > 0.004)) return;
+    const G = this.colophonGeometry(baseY, S, lh, compact, W); if (!G) return;
+    const muted = this.style().muted;
+    g.save();
+    g.globalAlpha = Math.min(1, alpha) * 0.42;
+    g.fillStyle = muted; g.fillRect(G.cx - G.divW / 2, G.divTop, G.divW, G.divH);
+    g.globalAlpha = Math.min(1, alpha);
+    if (G.authorFit) this.drawTracked(g, G.author, G.cx, G.authorY, G.authorFit.size, muted, G.authorFit.track);
+    if (G.dateFit) this.drawTracked(g, G.date, G.cx, G.dateY, G.dateFit.size, muted, G.dateFit.track);
+    g.restore();
+  }
+  saveColophon() { try { localStorage.setItem('rosemorie-colophon', JSON.stringify(this.colophon)); } catch (e) {} }
+  syncColophonUI() {
+    const sh = this.$('sigShow'), dt = this.$('sigDate'), au = this.$('sigAuthor');
+    if (sh) sh.setAttribute('aria-checked', this.colophon.showColophon ? 'true' : 'false');
+    if (dt) dt.setAttribute('aria-checked', this.colophon.showDate ? 'true' : 'false');
+    if (au && document.activeElement !== au) au.value = this.colophon.authorName || '';
+  }
+  afterColophonChange() {
+    this._lsig = '';
+    if (this.W) this.layout(true);
+    if (this.g) this.buildPoster();
+    this.ui();
+  }
+  setColophon(patch) {
+    Object.assign(this.colophon, patch);
+    this.saveColophon();
+    this.syncColophonUI();
+    this.afterColophonChange();
+  }
+  commitAuthor() {
+    const au = this.$('sigAuthor'); if (!au) return;
+    const v = au.value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    au.value = v;
+    if (v !== this.colophon.authorName) { this.colophon.authorName = v; this.saveColophon(); this.afterColophonChange(); }
+  }
+
+  // ---------- popovers ----------
+  openPop(id) {
+    if (this._openPop === id) return;
+    this.closePops();
+    const el = this.$(id); if (!el) return;
+    el.hidden = false; this._openPop = id;
+    const trig = id === 'stylePop' ? this.$('bstyle') : this.$('bsig');
+    if (trig) trig.setAttribute('aria-expanded', 'true');
+  }
+  closePops(mode) {
+    if (!this._openPop) return;
+    const id = this._openPop; this._openPop = null;
+    const el = this.$(id); if (el) el.hidden = true;
+    const trig = id === 'stylePop' ? this.$('bstyle') : this.$('bsig');
+    if (trig) trig.setAttribute('aria-expanded', 'false');
+    if (id === 'sigPop') this.commitAuthor();
+    if (mode === 'trigger' && trig) trig.focus({ preventScroll: true });
+    else if (mode === 'garden' && this.ptype === 'mouse' && this.state.mode === 'type') this.inp.focus({ preventScroll: true });
+  }
+  togglePop(id) { if (this._openPop === id) this.closePops('garden'); else this.openPop(id); }
+
   ui() {
     const s = this.state, isType = s.mode === 'type', pc = this.pal(), pr = this.preset(), R = this.ratio();
     this.cv.style.display = isType ? 'block' : 'none';
@@ -551,14 +930,7 @@ class Garden {
     this.$('app').style.background = pc.bg;
     document.body.style.background = isType ? pc.bg : '#000';
     this.$('bar').style.color = pc.C.text;
-    this.$('barpal').style.background = pc.bg;
     this.modeBtns.forEach(m => { const on = s.mode === m.id; m.b.style.background = on ? '#FFFFFF' : 'transparent'; m.b.style.color = on ? '#000000' : '#BDBDBD'; });
-    this.PAL.forEach((p, i) => {
-      const on = s.palette === i, b = this.swBtns[i];
-      b.style.background = p[1]; b.style.border = '1.5px solid ' + (on ? pc.C.text : p[1] === pc.bg ? '#3A3A3A' : 'transparent');
-      b.style.transform = on ? 'scale(1.1)' : 'scale(1)';
-      this.pgBtns[i].style.borderColor = on ? '#FFFFFF' : '#2A2A2A';
-    });
     this.prBtns.forEach(p => { const on = s.preset === p.id; p.b.style.background = on ? '#161616' : 'transparent'; p.b.style.borderColor = on ? '#FFFFFF' : '#2A2A2A'; });
     const pace = this.posterPace(this.posterT || pr.T);
     this.loopIn.value = String(s.loop);
@@ -582,6 +954,7 @@ class Garden {
     this.$('status').textContent = s.status;
     if (!isType) { const pf = this.$('bpngf'), hs = this.$('hscroll'); if (pf) pf.style.display = 'none'; if (hs) hs.style.display = 'none'; this._chromeShow = false; }
     this.syncScrim();
+    this.styleUI(); this.focusUI(); this.syncColophonUI();
   }
   // flow-only controls: "PNG full" and the scroll hint appear when the poem is taller than the visible band
   flowChrome() {
@@ -630,7 +1003,7 @@ class Garden {
     Object.assign(this.state, { ratio: id });
     this.buildPoster(); this.ui();
   }
-  refocus() { if (this.ptype === 'mouse' && this.state.mode === 'type') this.inp.focus({ preventScroll: true }); }
+  refocus() { if (this._openPop) return; if (this.ptype === 'mouse' && this.state.mode === 'type') this.inp.focus({ preventScroll: true }); }
   liveText() { let t = ''; const A = this.letters || []; for (let i = 0; i < A.length; i++) if (!A[i].dead) t += A[i].ch; return t; }
 
   // ---------- Phase 3: Poster Freeze + Garden Memory ----------
@@ -671,14 +1044,14 @@ class Garden {
     this.paint(this.frozenNow, 'frozen');
     this.cv.toBlob(b => b && this.dl(b, 'rosemorie-artwork.png'));
   }
-  // Garden Memory: deterministic state only (chars + seeds + palette), never pixels — a few hundred bytes
+  // Garden Memory: deterministic state only (chars + seeds + style), never pixels — a few hundred bytes
   saveGarden() {
     try {
       const L = this.letters.filter(l => !l.dead).map(l => (l.ch === ' ' || l.ch === '\n')
         ? { ch: l.ch, id: l.id }
         : { ch: l.ch, id: l.id, ws: l.ws, wi: l.wi, gs: l.gs ?? null, ts: l.ts ?? null, es: l.cutRel != null ? (l.es ?? null) : null });
       if (!L.some(l => l.ch !== ' ' && l.ch !== '\n')) { this.toast('Nothing to save yet'); return; }
-      localStorage.setItem('rosemorie-garden-save', JSON.stringify({ v: 1, pal: this.state.palette, L }));
+      localStorage.setItem('rosemorie-garden-save', JSON.stringify({ v: 2, style: this.state.style, L }));
       this.toast('Garden saved to memory');
     } catch (e) {
       const full = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
@@ -703,7 +1076,8 @@ class Garden {
       this.letters.push(l); prev = l;
     }
     this.uid = this.letters.reduce((m, l) => Math.max(m, l.id + 1), this.uid);
-    if (typeof d.pal === 'number' && this.PAL[d.pal]) this.setS({ palette: d.pal });
+    if (typeof d.style === 'string' && STYLES[d.style]) this.setStyle(d.style, { persist: false });
+    else if (typeof d.pal === 'number') this.setStyle(DEFAULT_STYLE, { persist: false });
     this.follow = true;
     this.layout(true);
     this.replayUI();
@@ -835,6 +1209,9 @@ class Garden {
   }
   backend(g) {
     return {
+      // per-letter opacity without disturbing the alpha callers already set (petals, gifts, pulses)
+      pushAlpha: a => { g.save(); g.globalAlpha = Math.max(0, Math.min(1, g.globalAlpha * a)); },
+      popAlpha: () => { g.restore(); },
       fill: (p, col) => { g.beginPath(); this.path(g, p, true); g.fillStyle = col; g.fill(); },
       stroke: (p, col, w) => { g.beginPath(); this.path(g, p, false); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); },
       rect: (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); },
@@ -842,10 +1219,10 @@ class Garden {
         g.font = `700 ${S}px ${this.F}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = col;
         if (!ink || ink.p >= 1) { g.fillText(ch, x, y); return; }
         // ink entrance: soft fade, tiny overshoot scale, settle from slightly below, faint bleed halo
-        const p = ink.p, a = this.eo(p * 1.6), sc = 0.9 + 0.1 * this.spr(p * 0.55, 9, 11), oy = (1 - this.eo(p)) * S * 0.04, rot = (1 - this.eo(p)) * ink.r;
+        const base = g.globalAlpha, p = ink.p, a = this.eo(p * 1.6), sc = 0.9 + 0.1 * this.spr(p * 0.55, 9, 11), oy = (1 - this.eo(p)) * S * 0.04, rot = (1 - this.eo(p)) * ink.r;
         g.save(); g.translate(x, y + oy - S * 0.33); g.rotate(rot); g.scale(sc, sc);
-        if (p < 0.7) { g.globalAlpha = a * 0.18 * (1 - p / 0.7); g.shadowColor = col; g.shadowBlur = S * 0.08; g.fillText(ch, 0, S * 0.33); g.shadowBlur = 0; }
-        g.globalAlpha = a; g.fillText(ch, 0, S * 0.33); g.restore();
+        if (p < 0.7) { g.globalAlpha = base * a * 0.18 * (1 - p / 0.7); g.shadowColor = col; g.shadowBlur = S * 0.08; g.fillText(ch, 0, S * 0.33); g.shadowBlur = 0; }
+        g.globalAlpha = base * a; g.fillText(ch, 0, S * 0.33); g.restore();
       }
     };
   }
@@ -964,11 +1341,14 @@ class Garden {
     const W = this.W, H = this.H;
     const A = [];
     for (const l of this.letters) if (!l.dead) A.push(l);
-    const sig = A.length + ':' + (A.length ? A[A.length - 1].id : 0) + ':' + Math.round(W) + ':' + Math.round(H) + ':' + (snap ? 's' : 'n');
+    const aux = (this.colophon.showColophon ? '1' : '0') + (this.colophon.showDate ? '1' : '0');
+    const sig = A.length + ':' + (A.length ? A[A.length - 1].id : 0) + ':' + Math.round(W) + ':' + Math.round(H) + ':' + (snap ? 's' : 'n') + ':' + this.style().id + ':' + aux;
     if (!snap && sig === this._lsig) return;
     this._lsig = sig;
     if (!A.length) {
       this.rows = []; this._wrap = null; this.flow = false; this.docH = 0; this.maxScroll = 0; this.scroll = this.scrollT = 0;
+      this.stanzaCount = 0; this.stanzaActive = 0; this.stanzaA = []; this.dimOn = false;
+      this.coloBase = null; this.coloCompact = true;
       const S0 = H * 0.28;
       this.St = this.Sd = S0; this.cx = this.ctx_ = W / 2; this.cy = this.cty = H / 2; this.S = S0; this.lh = 0;
       this.flowChrome(); this.syncScrim();
@@ -979,39 +1359,62 @@ class Garden {
     let unit = 0, hasNL = false;
     for (const l of A) { if (l.ch === '\n') hasNL = true; else unit += this.mw(l.ch); }
 
-    // --- composed single line: the original big centred headline ---
-    if (!hasNL && unit * S0 <= maxW) {
-      const S = S0, lh = S * 2.1;
-      let e = A.length; while (e > 0 && A[e - 1].ch === ' ') e--;
-      let cw = 0; for (let i = 0; i < e; i++) cw += this.mw(A[i].ch);
-      let x = W / 2 - cw * S / 2;
-      const y = H / 2 + 0.33 * S;
-      for (const l of A) { const w = this.mw(l.ch) * S; l.tx = x + w / 2; l.ty = y; l.tw = w; l.line = 0; x += w; }
-      this.applyDisplay(A, [A], S, lh, snap);
-      return;
-    }
-
+    // the whole canvas is the page: type composes between the top clearance and the bottom toolbar, with no reserved band below
     const Sf = Math.max(22, Math.min(56, Math.min(W * 0.066, H * 0.082))); // comfortable reading size for flowing text
     const LH = 2.1;
-    // the whole canvas is the page: type composes between the top clearance and the bottom toolbar, with no reserved band below
     const cvRect = this.cv.getBoundingClientRect();
     const barRect = this.$('bar').getBoundingClientRect();
     const barTop = barRect.height ? barRect.top - cvRect.top : H - 72;
     const bandTop = Math.min(76, Math.max(52, H * 0.1));
     const bandBottom = Math.min(H - 24, barTop - 14);
     const dryH = Math.max(H * 0.2, bandBottom - bandTop);
+    const poem = A.some(l => l.ch !== ' ' && l.ch !== '\n');
+    // stanza map for Focus Mode: blank logical lines split stanzas; the cursor's stanza stays active
+    const stz = this.computeStanzas(A);
+    this.stanzaCount = stz.count; this.stanzaActive = stz.active; this.prepStanzaA();
+
+    // --- composed single line: the original big centred headline ---
+    if (!hasNL && unit * S0 <= maxW) {
+      const cm0 = this.colophonBlock(S0, LH * S0, true, poem, W);
+      let Sc = S0;
+      if (cm0.on) {
+        // the signature rides beneath the headline, so the headline shrinks just enough to seat both inside the band
+        let lo = Sf, hi = S0, best = 0;
+        for (let k = 0; k < 20; k++) {
+          const mid = (lo + hi) / 2, c = this.colophonBlock(mid, LH * mid, true, poem, W);
+          if (0.72 * mid + c.h <= dryH && unit * mid <= maxW) { best = mid; lo = mid; } else hi = mid;
+        }
+        Sc = best;
+      }
+      if (Sc >= Sf - 0.01) {
+        const S = Sc, lh = LH * S;
+        const cm = this.colophonBlock(S, lh, true, poem, W);
+        let e = A.length; while (e > 0 && A[e - 1].ch === ' ') e--;
+        let cw = 0; for (let i = 0; i < e; i++) cw += this.mw(A[i].ch);
+        let x = W / 2 - cw * S / 2;
+        let y;
+        if (cm.on) { const groupH = 0.72 * S + cm.h; y = bandTop + Math.max(0, (dryH - groupH) / 2) + 0.72 * S; }
+        else y = H / 2 + 0.33 * S;
+        for (const l of A) { const w = this.mw(l.ch) * S; l.tx = x + w / 2; l.ty = y; l.tw = w; l.line = 0; x += w; }
+        this.applyDisplay(A, [A], S, lh, snap, cm.on ? y : null, true);
+        return;
+      }
+    }
 
     // --- wrapped text that still fits above the toolbar: keep the original composed look ---
     let lo = Sf, hi = Math.max(Sf, Math.min(H * 0.15, S0));
     for (let k = 0; k < 18; k++) {
       const mid = (lo + hi) / 2, rs = this.wrapRows(A, maxW, mid, null, 0).rows;
-      if (rs.length * LH * mid <= dryH) lo = mid; else hi = mid;
+      const c = this.colophonBlock(mid, LH * mid, true, poem, W);
+      if (rs.length * LH * mid + c.h <= dryH) lo = mid; else hi = mid;
     }
     const fitW = this.wrapRows(A, maxW, lo, null, 0).rows;
-    if (lo >= Sf - 0.01 && fitW.length * LH * lo <= dryH) {
-      const S = lo, lh = LH * S, n = fitW.length, cy = (bandTop + bandBottom) / 2;
-      this.placeRows(fitW, S, W, k => cy + (k - (n - 1) / 2) * lh + 0.33 * S);
-      this.applyDisplay(A, fitW, S, lh, snap);
+    const fitColo = this.colophonBlock(lo, LH * lo, true, poem, W);
+    if (lo >= Sf - 0.01 && fitW.length * LH * lo + fitColo.h <= dryH) {
+      const S = lo, lh = LH * S, n = fitW.length, cy = (bandTop + bandBottom) / 2, shift = fitColo.on ? fitColo.h / 2 : 0;
+      const baseOf = k => cy + (k - (n - 1) / 2) * lh + 0.33 * S - shift;
+      this.placeRows(fitW, S, W, baseOf);
+      this.applyDisplay(A, fitW, S, lh, snap, fitColo.on ? baseOf(n - 1) : null, true);
       return;
     }
 
@@ -1037,7 +1440,11 @@ class Garden {
     this.rows = rows; this.flow = true; this.S = S; this.lh = lh;
     this.bandTop = bandTop; this.bandH = bandH;
     this.padTop = padTop; this.padBottom = padBottom;
-    this.docH = padTop + n * lh + padBottom;
+    // the colophon is part of the scrollable document, so scrolling down long poems reaches the signature above the toolbar
+    const cm = this.colophonBlock(S, lh, false, poem, W);
+    const lineBoxTail = lh - 1.28 * S;
+    const coloExtra = cm.on ? Math.max(0, cm.h - lineBoxTail) : 0;
+    this.docH = padTop + n * lh + coloExtra + padBottom;
     this.maxScroll = Math.max(0, this.docH - bandH);
     this._wrap = { maxW, S, rows };
 
@@ -1064,6 +1471,8 @@ class Garden {
       if (pn && pn.ch === '\n') { pn.tx = geom[kept].x0; pn.ty = baseOf(kept); }
       for (const l of prow) l.line = kept - 1;
     }
+    this.coloBase = cm.on ? baseOf(n - 1) : null;
+    this.coloCompact = false;
     for (let i = 0; i < A.length; i++) { const l = A[i], nx = A[i + 1]; l.isWordEnd = !nx || nx.ch === ' ' || nx.ch === '\n'; }
     for (const l of A) { l.x = l.tx; l.y = l.ty; }
     const last = A[A.length - 1];
@@ -1079,9 +1488,11 @@ class Garden {
     this.flowChrome(); this.syncScrim();
   }
   // composed (non-flow) placement: letters ease toward their targets, as before
-  applyDisplay(A, rows, S, lh, snap) {
+  applyDisplay(A, rows, S, lh, snap, coloBase, coloCompact) {
     this.rows = rows; this._wrap = null; this.flow = false; this.docH = 0; this.maxScroll = 0; this.scroll = this.scrollT = 0;
     this.lh = lh;
+    this.coloBase = coloBase != null ? coloBase : null;
+    this.coloCompact = coloCompact !== false;
     for (let i = 0; i < A.length; i++) { const l = A[i], nx = A[i + 1]; l.isWordEnd = !nx || nx.ch === ' ' || nx.ch === '\n'; }
     A.forEach(l => { if (l.x == null) { l.x = l.tx; l.y = l.ty; } });
     const last = A[A.length - 1];
@@ -1158,6 +1569,9 @@ class Garden {
   // clipboard text arrives whole (newlines, emoji, Indic clusters and all); nothing is flattened or dropped
   onPaste(e) {
     if (this.state.mode !== 'type' || this.frozen) return;
+    const tgt = e.target;
+    if (tgt && tgt !== this.inp && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return;
+    if (this._openPop) return;
     const cd = e.clipboardData || window.clipboardData; if (!cd) return;
     const text = cd.getData('text/plain') || cd.getData('text') || '';
     if (!text) return;
@@ -1210,6 +1624,9 @@ class Garden {
   // ---------- input ----------
   key(e) {
     if (this.state.mode !== 'type') return;
+    const tgt = e.target;
+    if (tgt && tgt !== this.inp && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return;
+    if (this._openPop) return;
     if (this.frozen) { if (e.key === 'Escape') { e.preventDefault(); this.resume(); } return; } // frozen: only Escape resumes
     if (e.metaKey || e.ctrlKey || e.altKey) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.shiftKey ? this.saveSVG() : this.savePNG(); return; }
@@ -1353,7 +1770,7 @@ class Garden {
     const text = this.sourceText().text;
     if (!text) { this.toast('Type something to share'); return; }
     if (location.protocol === 'file:') { this.toast('Copy link works on the live site'); return; }
-    const url = this.replayBase() + '?text=' + encodeURIComponent(text);
+    const url = this.replayBase() + '?text=' + encodeURIComponent(text) + '&style=' + encodeURIComponent(this.state.style);
     if (url.length > 3000) {
       // never cut the poem to fit a URL: point at the standalone replay file, which carries the complete text
       const h = this.$('bhml');
@@ -1384,7 +1801,13 @@ class Garden {
       const cut = html.lastIndexOf('// ---------- background music');
       if (cut > -1) { const s = html.lastIndexOf('<script>', cut); if (s > -1) html = html.slice(0, s) + '</body>\n</html>\n'; }
       html = html.replace(/<div id="mp"[\s\S]*?<\/div>\s*/, '');
-      const data = JSON.stringify({ text }).replace(/</g, '\\u003c');
+      const payload = {
+        text,
+        speedMs: this.replaySpeed,
+        styleId: this.state.style,
+        colophon: { showColophon: !!this.colophon.showColophon, authorName: String(this.colophon.authorName || ''), showDate: !!this.colophon.showDate }
+      };
+      const data = JSON.stringify(payload).replace(/</g, '\\u003c');
       html = html.replace('<body>', '<body>\n<script id="rosemorie-data" type="application/json">' + data + '<\/script>');
       await this.dl(new Blob([html], { type: 'text/html' }), 'rosemorie-replay.html');
       this.toast('Live replay saved — open it to watch it type');
@@ -1396,11 +1819,32 @@ class Garden {
       const l = this.$('blnk'), h = this.$('bhml');
       if (l) l.style.display = 'none'; if (h) h.style.display = 'none';
     }
-    let text = '';
+    let text = '', data = null;
     const node = document.getElementById('rosemorie-data');
-    if (node) { try { text = JSON.parse(node.textContent || '{}').text || ''; } catch (e) { text = ''; } }
-    if (!text) { try { text = new URLSearchParams(location.search).get('text') || ''; } catch (e) { text = ''; } }
+    if (node) { try { data = JSON.parse(node.textContent || '{}') || {}; } catch (e) { data = null; } if (data && typeof data.text === 'string') text = data.text; }
+    let qs = null; try { qs = new URLSearchParams(location.search); } catch (e) { qs = null; }
+    if (!text && qs) text = qs.get('text') || '';
     text = this.replayText(text);
+    // stand-alone replay files carry their own style + signature; share links may name a style in the query (invalid falls back to Midnight Rose)
+    if (data && Object.prototype.hasOwnProperty.call(data, 'styleId')) {
+      this.setStyle(STYLES[data.styleId] ? data.styleId : DEFAULT_STYLE, { persist: false });
+    } else if (qs && qs.has('style')) {
+      const raw = qs.get('style') || '';
+      this.setStyle(STYLES[raw] ? raw : DEFAULT_STYLE);
+    }
+    if (data && data.colophon && typeof data.colophon === 'object') {
+      const c = data.colophon;
+      this.colophon = {
+        showColophon: typeof c.showColophon === 'boolean' ? c.showColophon : COLOPHON_DEFAULT.showColophon,
+        authorName: typeof c.authorName === 'string' ? c.authorName.replace(/[\r\n]+/g, ' ').slice(0, 80) : COLOPHON_DEFAULT.authorName,
+        showDate: typeof c.showDate === 'boolean' ? c.showDate : COLOPHON_DEFAULT.showDate
+      };
+      this.afterColophonChange();
+    }
+    if (data && typeof data.speedMs === 'number' && isFinite(data.speedMs)) {
+      this.replaySpeed = Math.max(16, Math.min(400, data.speedMs));
+      this.replayUI();
+    }
     if (!text.trim()) return;
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { this.rebuildText(text); return; }
@@ -1578,6 +2022,16 @@ class Garden {
     if (!this.W) return;
     if (this.frozen) { this.paint(this.frozenNow, 'frozen'); return; } // Poster Freeze: repaint the held frame — breathing, cursor sway, caret and petals stop in place (no snapping)
     this.advancePulses(dt);
+    this.updateStanzaA(dt);
+    // the colophon signs the finished piece: hidden mid-replay, then eased in once the last character lands
+    const cTarget = (this.coloBase != null && !this.replaying) ? 1 : 0;
+    if (this.coloA !== cTarget) {
+      if (this.reduce) this.coloA = cTarget;
+      else {
+        this.coloA += (cTarget - this.coloA) * (1 - Math.exp(-dt / 170));
+        if (Math.abs(cTarget - this.coloA) < 0.006) this.coloA = cTarget;
+      }
+    }
     const k = 1 - Math.exp(-dt / 80);
     if (this.flow) {
       // ease the virtual scroll toward its target (typing and replay pull it to the newest line)
@@ -1604,7 +2058,10 @@ class Garden {
     if (old) this.letters = this.letters.filter(l => !(l.dead && now - l.dead > 480));
     this._hasDead = any && !old ? true : this.letters.some(l => l.dead);
   }
-  pal() { const p = this.PAL[this.state.palette] || this.PAL[0]; return { bg: p[1], C: { red: p[2], blue: p[3], line: p[4], text: p[5], vein: p[1], tip: p[6] } }; }
+  pal() {
+    const s = this.style();
+    return { bg: s.bg, C: { red: s.petal, blue: s.vine, line: s.line, text: s.text, vein: s.vein, tip: s.tip }, muted: s.muted, vignette: s.vignette };
+  }
   // stage: staged decay (rose closes → leaves retract → vine retracts); ink: ink-style letter entrance
   // long-text flow only hands the visible rows to the renderer (plus any letters still withering)
   mainState() {
@@ -1646,8 +2103,9 @@ class Garden {
     g.globalAlpha = 1;
     if (!this._vg || this._vgW !== W || this._vgH !== H) {
       this._vgW = W; this._vgH = H;
+      const vc = this.hexToRgb(this.style().vignette);
       const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6);
-      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.28)'); this._vg = v;
+      v.addColorStop(0, `rgba(${vc[0]},${vc[1]},${vc[2]},0)`); v.addColorStop(1, `rgba(${vc[0]},${vc[1]},${vc[2]},0.28)`); this._vg = v;
     }
     g.fillStyle = this._vg; g.fillRect(0, 0, W, H);
   }
@@ -1667,14 +2125,15 @@ class Garden {
   }
   drawPulses(g) {
     const P = this.pulses; if (!P || !P.length) return;
+    const rc = this.style().ripple || [[184, 29, 58], [96, 22, 52]], c0 = rc[0], c1 = rc[1] || rc[0];
     g.save();
     for (const p of P) {
       const u = Math.max(0, Math.min(1, p.t / p.dur)), e = 1 - Math.pow(1 - u, 3), R = p.r0 + (p.r1 - p.r0) * e;
       const a = p.peak * (1 - u) * (1 - u);
       if (a <= 0.001) continue;
       const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
-      gr.addColorStop(0, `rgba(184,29,58,${a.toFixed(4)})`);
-      gr.addColorStop(0.45, `rgba(96,22,52,${(a * 0.45).toFixed(4)})`);
+      gr.addColorStop(0, `rgba(${c0[0]},${c0[1]},${c0[2]},${a.toFixed(4)})`);
+      gr.addColorStop(0.45, `rgba(${c1[0]},${c1[1]},${c1[2]},${(a * 0.45).toFixed(4)})`);
       gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, R, 0, Math.PI * 2); g.fill();
     }
@@ -1697,6 +2156,9 @@ class Garden {
     const g = this.g, d = this.dpr;
     g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, this.W, this.H);
     const B = this.backend(g), st = this.mainState();
+    // stills (PNG, frozen artwork) ignore Focus Mode dimming so exported artwork is evenly lit
+    const still = caret !== true;
+    if (still) st.dim = false;
     // soft bloom pulses sit behind the type, and live-only, so still exports stay clean and the serif stays razor-sharp
     if (caret === true) { this.bloomForLetters(now); this.drawPulses(g); }
     // flowing text is clipped to the readable band, so lines never bleed under the pills or toolbar
@@ -1712,6 +2174,11 @@ class Garden {
         this.rose(B, gf.x * this.W, gf.y * this.H + (1 - w) * this.Sd * 0.3, this.Sd * 0.24 * (0.65 + 0.35 * w), gf.rot + (1 - w) * 0.6, gf.e, age, null);
       }
       g.globalAlpha = 1;
+    }
+    // signature colophon beneath the final line: full strength in stills, eased live, hidden until a replay finishes
+    if (this.coloBase != null) {
+      const a = still ? (this.replaying ? 0 : 1) : this.coloA;
+      this.drawColophon(g, clip ? this.coloBase - this.scroll : this.coloBase, this.St, this.lh, this.coloCompact, a, this.W);
     }
     if (clip) g.restore();
     if (caret) this.atmos(g, B, now, st.C);
@@ -1738,10 +2205,15 @@ class Garden {
     }
     const f = st.boil ? Math.floor(now / 120) : 0, amp = st.boil ? Math.max(0.8, S * 0.01) : 0;
     const kd = l => l.dead ? 1 - this.eo((now - l.dead) / st.wither) : 1;
+    // Focus Mode dims non-active stanzas in live rendering only; exports pass dim:false for full-opacity artwork
+    const dimOn = st.dim !== false && this.dimOn && this.stanzaCount >= 2;
+    const la = l => { if (!dimOn) return 1; const a = this.stanzaA[l.stanza]; return a == null ? 1 : a; };
     const draw = layer => {
       for (const l of L) {
         if (l.ch === ' ' || l.ch === '\n' || !l.els) continue;
-        const age = (now - l.birth) * sp, kk = kd(l);
+        const age = (now - l.birth) * sp, kk = kd(l), aa = la(l);
+        const dimmed = aa < 0.999 && B.pushAlpha;
+        if (dimmed) B.pushAlpha(aa);
         const each = e => { if (e.t === 'stem') this.drawStem(B, e, l, age, kk, st, f, amp, layer); else if (e.layer === layer) this.drawEl(B, e, l, age, kk, st, f, amp); };
         l.els.forEach(each);
         if (l.endEls) l.endEls.forEach(each);
@@ -1750,12 +2222,16 @@ class Garden {
           if (l.cut != null) fr *= 1 - this.eo((now - l.cut) * sp / 150) * Math.min(0.85, st.recoil / (0.6 * S));
           for (const e of l.tend) this.drawStem(B, e, l, age, kk, st, f, amp, layer, fr * (st.stage ? 1 : kk));
         }
+        if (dimmed) B.popAlpha();
       }
     };
     draw(0);
     for (const l of L) if (l.ch !== ' ' && l.ch !== '\n' && (st.textAll || !l.dead)) {
       const ip = st.ink && l.birth != null ? (now - l.birth) / st.ink : 1;
+      const aa = la(l), dimmed = aa < 0.999 && B.pushAlpha;
+      if (dimmed) B.pushAlpha(aa);
       B.text(l.ch, l.x, l.y, S, st.C.text, ip < 1 ? { p: Math.max(0, ip), r: ((l.id * 0.618) % 1 - 0.5) * 0.06 } : null);
+      if (dimmed) B.popAlpha();
     }
     draw(1);
   }
@@ -1866,6 +2342,7 @@ class Garden {
     // the type scales down as far as the text needs so every character and its whole garden fit the chosen ratio
     const dryTop = H * 0.09, dryBottom = H - H * 0.09, dryH = Math.max(H * 0.2, dryBottom - dryTop);
     const raw = this.replayText(s.text || '');
+    const poem = raw.trim().length > 0;
     const full = Array.from(charStream(raw.trim() ? raw : ' '));
     const note = this.$('pnote');
     if (note) note.textContent = '';
@@ -1885,15 +2362,18 @@ class Garden {
     let L = null, S = 0, rows = null;
     if (!full.some(ch => ch === '\n')) {
       let unit = 0; for (const ch of full) unit += this.mw(ch);
-      if (unit * B * 0.28 <= maxW) { S = B * 0.28; L = mk(full); rows = [L]; }
+      if (unit * B * 0.28 <= maxW) {
+        const S0 = B * 0.28, c0 = this.colophonBlock(S0, LH * S0, true, poem, W);
+        if (LH * S0 + c0.h <= dryH) { S = S0; L = mk(full); rows = [L]; }
+      }
     }
     if (!rows) {
       const Lall = mk(full);
       // geometric search from a hairline size upward: the whole text always fits, so there is no truncation path
       let lo = Math.max(1, B * 0.001), hi = Math.max(lo, B * 0.15);
       for (let k = 0; k < 26; k++) {
-        const mid = Math.sqrt(lo * hi), rs = wrapFor(Lall, mid);
-        if (rs.length * LH * mid <= dryH) lo = mid; else hi = mid;
+        const mid = Math.sqrt(lo * hi), rs = wrapFor(Lall, mid), c = this.colophonBlock(mid, LH * mid, true, poem, W);
+        if (rs.length * LH * mid + c.h <= dryH) lo = mid; else hi = mid;
       }
       S = lo; L = Lall; rows = wrapFor(Lall, S);
     }
@@ -1927,8 +2407,10 @@ class Garden {
     });
     this.rand = Math.random;
 
-    const cy = rows.length > 1 ? (dryTop + dryBottom) / 2 : H / 2, lh = LH * S;
-    this.placeRows(rows, S, W, k => (rows.length > 1 ? cy + (k - (rows.length - 1) / 2) * lh : H / 2) + 0.33 * S);
+    const cb = this.colophonBlock(S, LH * S, true, poem, W), lh = LH * S;
+    const cy = (rows.length > 1 ? (dryTop + dryBottom) / 2 : H / 2) - (cb.on ? cb.h / 2 : 0);
+    const rowBase = k => cy + (k - (rows.length - 1) / 2) * lh + 0.33 * S;
+    this.placeRows(rows, S, W, rowBase);
 
     // fit the whole garden (not just the type) inside a 6% margin of the sheet
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -1949,8 +2431,21 @@ class Garden {
     const halfW = W / 2 - W * 0.06, halfH = H / 2 - H * 0.06, bcx = (tx0 + tx1) / 2, bcy = (ty0 + ty1) / 2;
     const k = Math.min(1.25, halfW / Math.max(1, bcx - x0, x1 - bcx), halfH / Math.max(1, bcy - y0, y1 - bcy));
     L.forEach(l => { l.tx = W / 2 + (l.tx - bcx) * k; l.ty = H / 2 + (l.ty - bcy) * k; l.tw *= k; l.x = l.tx; l.y = l.ty; });
+    const rowBases = rows.map((_, i) => H / 2 + (rowBase(i) - bcy) * k);
+    let coloBase = cb.on && rows.length ? rowBases[rows.length - 1] : null;
+    if (coloBase != null) {
+      // keep the signature inside the sheet if the garden-fit scale grew the type
+      const cs = this.colophonBlock(S * k, LH * S * k, true, poem, W);
+      const limit = H - H * 0.035, bottom = coloBase + cs.h;
+      if (bottom > limit) {
+        const d = bottom - limit;
+        L.forEach(l => { l.ty -= d; l.y = l.ty; });
+        for (let i = 0; i < rowBases.length; i++) rowBases[i] -= d;
+        coloBase -= d;
+      }
+    }
     this.posterT = T;
-    this.P = { letters: L, S: S * k, T, preset: pr.id, W, H };
+    this.P = { letters: L, S: S * k, T, preset: pr.id, W, H, coloBase, rowBases };
     this.pt0 = performance.now(); this._pDur = 0; this._pLast = 0;
   }
   posterFly(B, tt, P, C) {
@@ -1979,7 +2474,7 @@ class Garden {
     // the loop holds whole passes; ts is the time inside one pass on the preset's authored timeline (0 … P.T)
     const { loop, unit } = this.posterPace(P.T);
     const tt = ((t % loop) + loop) % loop, ts = (tt % unit) * (P.T / unit), L = P.letters, B = this.backend(g);
-    const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true };
+    const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil, recoil: this.props.recoil, speed: 1, wither: 600, textAll: true, dim: false };
     L.forEach(l => { l.x = l.tx; l.y = l.ty; l.dead = null; });
     const set = base => L.forEach(l => { l.birth = base + l.b; l.tb = l.birth; l.cut = l.cutRel != null ? l.birth + l.cutRel : null; });
     if (P.preset === 'breathe') {
@@ -2031,6 +2526,12 @@ class Garden {
         B.rect(x - w / 2, y - h / 2, w, h, st.C.text);
       }
     }
+    // colophon on the poster: full strength, and only once the typed pass has finished printing the words
+    if (P.coloBase != null) {
+      let ready = true;
+      if (P.preset === 'typed') { let lastB = 0; for (const l of L) if (l.b > lastB) lastB = l.b; ready = ts >= lastB; }
+      if (ready) this.drawColophon(g, P.coloBase, P.S, 2.1 * P.S, true, 1, W);
+    }
   }
 
   // ---------- export ----------
@@ -2054,7 +2555,7 @@ class Garden {
   saveFullPNG() {
     try {
       const S = this.St, lh = this.lh, n = this.rows.length, padT = this.padTop, padB = this.padBottom, top = this.bandTop;
-      const cssW = this.W, cssH = padT + n * lh + padB;
+      const cssW = this.W, cssH = this.docH || (padT + n * lh + padB);
       const dpr = Math.max(1, Math.min(this.dpr || 1, 2));
       const MAXDIM = 16384, AREA = 64e6;
       let scale = dpr, pw = Math.ceil(cssW * scale), ph = Math.ceil(cssH * scale);
@@ -2069,8 +2570,9 @@ class Garden {
       for (const l of this.letters) if (!l.dead) live.push(l);
       g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, cssW, cssH);
       for (const l of live) { l.x = l.tx; l.y = l.ty - top; }
-      const st = { letters: live, S, C: this.pal().C, boil: false, recoil: this.props.recoil, speed: 1, wither: 450, face: false, stage: true, ink: 0, textAll: true };
+      const st = { letters: live, S, C: this.pal().C, boil: false, recoil: this.props.recoil, speed: 1, wither: 450, face: false, stage: true, ink: 0, textAll: true, dim: false };
       this.render(this.backend(g), now, st);
+      if (this.coloBase != null && !this.replaying) this.drawColophon(g, this.coloBase - top, S, lh, this.coloCompact, 1, cssW);
       this.normalizeFlow();
       c.toBlob(b => {
         if (!b) { this.toast('Could not build the full image', 3000); return; }
@@ -2086,20 +2588,34 @@ class Garden {
     this._recLo = null; this._recHi = null;
     for (const l of this.letters) { if (l.tx != null && l.ty != null) { l.x = l.tx; l.y = l.ty; } }
   }
-  // SVG: the garden as shapes; letters stay live text in Playfair Display
+  // SVG: the garden as shapes; letters stay live text in the active style's serif stack
   saveSVG() {
     const parts = [], n = v => Math.round(v * 100) / 100;
     const pb = () => ({ d: '', moveTo(x, y) { this.d += `M${n(x)} ${n(y)}`; }, lineTo(x, y) { this.d += `L${n(x)} ${n(y)}`; }, quadraticCurveTo(a, b, x, y) { this.d += `Q${n(a)} ${n(b)} ${n(x)} ${n(y)}`; }, closePath() { this.d += 'Z'; } });
-    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const style = this.style(), fam = esc(style.serifCss);
     const B = {
+      pushAlpha: () => {}, popAlpha: () => {},
       fill: (p, col) => { const b = pb(); this.path(b, p, true); parts.push(`<path d="${b.d}" fill="${col}"/>`); },
       stroke: (p, col, w) => { const b = pb(); this.path(b, p, false); parts.push(`<path d="${b.d}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"/>`); },
       rect: () => {},
-      text: (ch, x, y, S, col) => parts.push(`<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-family="Playfair Display, Noto Serif Devanagari, Georgia, serif" font-weight="700" font-size="${n(S)}" fill="${col}">${esc(ch)}</text>`)
+      text: (ch, x, y, S, col) => parts.push(`<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-family="${fam}" font-weight="700" font-size="${n(S)}" fill="${col}">${esc(ch)}</text>`)
     };
-    this.render(B, performance.now(), this.mainState());
+    const st = this.mainState(); st.dim = false; // exports always render every stanza at full opacity
+    this.render(B, performance.now(), st);
+    // signature colophon under the final wrapped line, full opacity, no replay cursor
+    if (this.coloBase != null && !this.replaying) {
+      const baseY = this.flow ? this.coloBase - this.scroll : this.coloBase;
+      const G = this.colophonGeometry(baseY, this.St, this.lh, this.coloCompact, this.W);
+      if (G) {
+        parts.push(`<rect x="${n(G.cx - G.divW / 2)}" y="${n(G.divTop)}" width="${n(G.divW)}" height="${n(G.divH)}" fill="${style.muted}" fill-opacity="0.42"/>`);
+        const colText = (txt, y, fit) => `<text x="${n(G.cx)}" y="${n(y)}" text-anchor="middle" font-family="${fam}" font-weight="700" font-size="${n(fit.size)}" letter-spacing="${n(fit.track)}" fill="${style.muted}">${esc(txt)}</text>`;
+        if (G.authorFit) parts.push(colText(G.author, G.authorY, G.authorFit));
+        if (G.dateFit) parts.push(colText(G.date, G.dateY, G.dateFit));
+      }
+    }
     const body = parts.join('');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${body}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${style.bg}"/>${body}</svg>`;
     this.dl(new Blob([svg], { type: 'image/svg+xml' }), 'rosemorie.svg');
   }
   fname() { return 'rosemorie-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }

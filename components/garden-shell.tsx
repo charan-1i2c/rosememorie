@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react'
 
-export default function GardenShell({ initialText }: { initialText: string }) {
+export default function GardenShell({
+  initialText,
+  initialStyle = '',
+}: {
+  initialText: string
+  initialStyle?: string
+}) {
   const [iframeReady, setIframeReady] = useState(false)
   const [minimumTimePassed, setMinimumTimePassed] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -26,9 +32,11 @@ export default function GardenShell({ initialText }: { initialText: string }) {
     }
   }, [iframeReady, minimumTimePassed])
 
-  const src = initialText
-    ? `/type-garden.html?text=${encodeURIComponent(initialText)}`
-    : '/type-garden.html'
+  const params = new URLSearchParams()
+  if (initialText) params.set('text', initialText)
+  if (initialStyle) params.set('style', initialStyle)
+  const query = params.toString()
+  const src = query ? `/type-garden.html?${query}` : '/type-garden.html'
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-black">
