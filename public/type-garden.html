@@ -57,6 +57,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 [data-tg="ptext"]:focus{border-color:#fff}
 .pbtn{background:transparent;border:1px solid #2A2A2A;color:#EDEDED;font:inherit;padding:8px 12px;border-radius:999px;cursor:pointer}
 .pbtn:hover{border-color:#fff}
+.pbtn[aria-pressed="true"]{background:#EDEDED;border-color:#EDEDED;color:#000}
 .preset{text-align:left;border:1px solid #2A2A2A;color:#fff;font:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;background:transparent}
 .preset span:last-child{color:#8C8C8C;font-size:11px}
 [data-tg="panel"] .lrow{display:flex;align-items:center;gap:12px}
@@ -152,6 +153,9 @@ input[data-tg="rng"]{accent-color:#fff;background:transparent;height:20px;cursor
 [data-tg="pop"] .hacts button:hover,[data-tg="pop"] .hacts button[aria-expanded="true"]{border-color:var(--tg-accent,#FFB4A8);color:var(--tg-text,#EDEDED)}
 [data-tg="pop"] .hprev{background:rgba(0,0,0,.3);border-radius:8px;padding:8px;color:var(--tg-muted,#8C8C8C);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto}
 [data-tg="pop"] .hempty{color:var(--tg-muted,#8C8C8C);font-size:11px;line-height:1.5;padding:4px 6px}
+/* Herbarium: pressed margin notes (dots on the canvas, text only on hover/tap) */
+#noteTip{position:fixed;z-index:9;max-width:242px;padding:8px 11px;border:1px solid var(--tg-border,#2A2A2A);border-radius:10px;background:var(--tg-panel,rgba(10,10,10,.92));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--tg-text,#EDEDED);font-family:'DM Mono',ui-monospace,monospace;font-size:11px;line-height:1.5;letter-spacing:.02em;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#noteTip[hidden]{display:none}
 /* Chrome-free embed mode: toolbars, music pill and overlays step aside for a read-only garden */
 [data-tg="mark"]{display:none}
 html[data-embed] [data-tg="app"]{cursor:default}
@@ -197,6 +201,7 @@ html[data-embed] [data-tg="mark"] i{display:block;width:12px;height:12px;border-
       <button data-tg="btn" id="bsav">Save</button>
       <button data-tg="btn" id="brst">Restore</button>
       <button data-tg="btn" id="bmem" aria-haspopup="dialog" aria-expanded="false" aria-controls="memPop" title="Backup, import and history">Memory</button>
+      <button data-tg="btn" id="bnote" aria-haspopup="dialog" aria-expanded="false" aria-controls="notePop" title="Herbarium notes on lines">Notes</button>
       <button data-tg="btn" id="brpl" aria-label="Replay typing live" aria-keyshortcuts="Control+Enter Meta+Enter" title="Replay typing live (Ctrl/⌘ + Enter)">Replay</button>
       <div data-tg="seg" id="rspd" role="group" aria-label="Replay speed">
         <button type="button" data-ms="130" aria-pressed="false">Slow</button>
@@ -211,6 +216,8 @@ html[data-embed] [data-tg="mark"] i{display:block;width:12px;height:12px;border-
   <div data-tg="pop" id="stylePop" role="dialog" aria-label="Style catalog" hidden></div>
   <div data-tg="pop" id="sigPop" role="dialog" aria-label="Signature and date" hidden></div>
   <div data-tg="pop" id="memPop" role="dialog" aria-label="Garden memory" hidden></div>
+  <div data-tg="pop" id="notePop" role="dialog" aria-label="Herbarium notes" hidden></div>
+  <div id="noteTip" role="tooltip" hidden></div>
 
   <div data-tg="fz" id="fz"><span>Frozen</span><span>·</span><button id="fzx" type="button">Export Artwork</button><span>·</span><button id="fzr" type="button">Resume Garden</button></div>
   <div data-tg="tst" id="tst" role="status"></div>
@@ -256,8 +263,17 @@ html[data-embed] [data-tg="mark"] i{display:block;width:12px;height:12px;border-
         <div class="lab">Style</div>
         <div id="pgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
       </div>
+      <div class="col">
+        <div class="lab">Specimen</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="pbtn" id="pspec" type="button" aria-pressed="false" title="Add a printed specimen label with counts, signature and a QR link">Specimen card</button>
+          <button class="pbtn" id="pbrd" type="button" aria-pressed="false" title="Thin double-rule border with a faint safe-margin guide">Double rule</button>
+        </div>
+        <div class="note">Print presets (A4, A3, 12×18 in) render at 300 DPI. The QR hides itself when the link is too long — share the .json or Live HTML instead.</div>
+      </div>
       <div class="col" style="border-top:1px solid #1E1E1E;padding-top:20px">
         <div class="lab" id="xlab">Export · 1080 × 1080 loop</div>
+        <button class="fr" id="xpng" type="button">PNG of this frame</button>
         <button class="vid" id="xvid"></button>
         <button class="fr" id="xfr">PNG frames (.zip)</button>
         <div class="note">Frames render ahead of real time when WebCodecs is available; otherwise the loop records in real time.</div>
@@ -466,11 +482,15 @@ class Garden {
       { id: '2:3', label: 'Photo', w: 1080, h: 1620 },
       { id: '9:16', label: 'Story', w: 1080, h: 1920 },
       { id: '4:3', label: 'Classic', w: 1440, h: 1080 },
-      { id: '16:9', label: 'Wide', w: 1920, h: 1080 }
+      { id: '16:9', label: 'Wide', w: 1920, h: 1080 },
+      // Print (300 DPI) presets: A4, A3 and 12 × 18 in at 300 pixels per inch
+      { id: 'A4', label: 'A4 print (300 DPI)', w: 2480, h: 3508, print: true },
+      { id: 'A3', label: 'A3 print (300 DPI)', w: 3508, h: 4961, print: true },
+      { id: '12×18', label: '12×18 in print (300 DPI)', w: 3600, h: 5400, print: true }
     ];
     let ratio = '1:1';
     try { const saved = localStorage.getItem('rosemorie-poster-ratio'); if (saved && this.RATIOS.some(r => r.id === saved)) ratio = saved; } catch (e) {}
-    this.state = { mode: 'type', preset: 'breathe', style: styleId, text: 'in bloom', seed: 7, loop: 30, pspeed: 1, ratio, status: '', busy: false };
+    this.state = { mode: 'type', preset: 'breathe', style: styleId, text: 'in bloom', seed: 7, loop: 30, pspeed: 1, ratio, status: '', busy: false, specimen: false, border: false };
     this.$ = id => document.getElementById(id);
     this.cv = this.$('cv'); this.inp = this.$('inp'); this.pcv = this.$('pcv');
     this.init();
@@ -485,7 +505,9 @@ class Garden {
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
     this.replaySpeed = 85; this.replaying = false; this.replayInst = null;
     this.embed = false; this._bridgeReady = false; this._stateTimer = 0;
-    this.notes = [];
+    this.notes = []; this.notesOn = false;
+    this.hoverAt = null; this.hWord = null; this.hRose = null; this.hoverNote = null;
+    try { if (localStorage.getItem('rosemorie-notes-on') === 'on') this.notesOn = true; } catch (e) {}
     this._openPop = null;
     // stanza focus + colophon runtime state (eased in the garden's single rAF loop)
     this.stanzaA = []; this.stanzaCount = 0; this.stanzaActive = 0; this.dimOn = false;
@@ -505,7 +527,7 @@ class Garden {
     window.addEventListener('resize', () => this.resize());
     this.resize();
     window.addEventListener('keydown', e => this.key(e));
-    window.addEventListener('pointermove', e => { this.mx = e.clientX; this.my = e.clientY; });
+    window.addEventListener('pointermove', e => { this.mx = e.clientX; this.my = e.clientY; this.hoverAt = null; });
     document.addEventListener('pointerleave', () => { this.mx = null; });
     document.addEventListener('mouseout', e => { if (!e.relatedTarget) this.mx = null; });
     // ---------- phone ----------
@@ -530,7 +552,7 @@ class Garden {
     document.addEventListener('pointerdown', e => {
       if (!this._openPop) return;
       const t = e.target;
-      if (t && t.closest && (t.closest('[data-tg="pop"]') || t.id === 'bstyle' || t.id === 'bsig' || t.id === 'bmem')) return;
+      if (t && t.closest && (t.closest('[data-tg="pop"]') || t.id === 'bstyle' || t.id === 'bsig' || t.id === 'bmem' || t.id === 'bnote')) return;
       this.closePops();
     }, true);
     window.addEventListener('keydown', e => {
@@ -551,6 +573,8 @@ class Garden {
       if (onCanvas && !this.frozen && !(touch && this.canScroll())) this.spawnFly(ev.clientX, ev.clientY);
       // a press on the garden itself (never on the toolbar, music pill or panels) sends a soft mist pulse through the type
       if (onCanvas && !this.frozen && ev.button === 0) { const r = this.cv.getBoundingClientRect(); this.spawnPulse(ev.clientX - r.left, ev.clientY - r.top, 'tap'); }
+      // a tap or click is also an inspection point for the Herbarium (paired word or pinned note)
+      if (onCanvas && !this.embed) this.hoverAt = { x: ev.clientX, y: ev.clientY, until: performance.now() + 4200 };
     });
     app.addEventListener('click', ev => {
       if (this.state.mode === 'type' && this.ptype !== 'mouse' && ev.target === this.cv && !this._suppressTap) this.inp.focus({ preventScroll: true });
@@ -746,12 +770,21 @@ class Garden {
     this.$('xvid').addEventListener('click', () => this.exportVideo());
     this.$('xfr').addEventListener('click', () => this.exportFrames());
     this.$('xcan').addEventListener('click', () => this.cancelExport());
+    this.$('xpng').addEventListener('click', () => this.exportPosterPNG());
+    this.$('pspec').addEventListener('click', () => {
+      this.state.specimen = !this.state.specimen;
+      if (this.state.specimen) this.prepareSpecimenQR();
+      this.ui();
+    });
+    this.$('pbrd').addEventListener('click', () => { this.state.border = !this.state.border; this.ui(); });
     // Phase 3: Poster Freeze + Garden Memory
     this.$('bfrz').addEventListener('click', () => { this.frozen ? this.resume() : this.freeze(); });
     this.$('bsav').addEventListener('click', () => this.saveGarden());
     this.$('brst').addEventListener('click', () => this.restoreGarden());
     this.$('bmem').addEventListener('click', () => S.togglePop('memPop'));
     this.buildMemoryPop();
+    this.$('bnote').addEventListener('click', () => S.togglePop('notePop'));
+    this.buildNotePop();
     this.$('fzx').addEventListener('click', () => this.exportArtwork());
     this.$('fzr').addEventListener('click', () => this.resume());
     // Live typing replay controls
@@ -995,7 +1028,7 @@ class Garden {
 
   // ---------- popovers ----------
   popTrigger(id) {
-    const trig = { stylePop: 'bstyle', sigPop: 'bsig', memPop: 'bmem' }[id];
+    const trig = { stylePop: 'bstyle', sigPop: 'bsig', memPop: 'bmem', notePop: 'bnote' }[id];
     return trig ? this.$(trig) : null;
   }
   openPop(id) {
@@ -1040,13 +1073,18 @@ class Garden {
     this.$('ppace').textContent = pr.id === 'typed'
       ? `typed to fit the ${this.fmtLoop(pace.loop)} loop`
       : `${pace.passes === 1 ? '1 pass' : pace.passes + ' passes'} per loop · speed ${this.fmtPace(pace.pace)}`;
-    // the stage canvas and the export label follow the chosen shape
-    if (this.pcv.width !== R.w) this.pcv.width = R.w;
-    if (this.pcv.height !== R.h) this.pcv.height = R.h;
+    // the stage canvas follows the chosen shape; huge print sheets preview at a capped backing size
+    const pk = R.print ? Math.min(1, 1400 / Math.max(R.w, R.h)) : 1;
+    const pw = Math.max(1, Math.round(R.w * pk)), ph = Math.max(1, Math.round(R.h * pk));
+    if (this.pcv.width !== pw) this.pcv.width = pw;
+    if (this.pcv.height !== ph) this.pcv.height = ph;
     this.pcv.style.setProperty('--par', String(R.w / R.h));
     if (this.ratioBtns) this.ratioBtns.forEach(r => r.b.setAttribute('aria-pressed', s.ratio === r.id ? 'true' : 'false'));
-    this.$('info').textContent = `${R.id} · ${this.fmtLoop(pace.loop)} loop · 30 fps`;
-    this.$('xlab').textContent = `Export · ${R.w} × ${R.h} loop`;
+    this.$('info').textContent = R.print ? `${R.id} · ${R.w} × ${R.h} · 300 DPI` : `${R.id} · ${this.fmtLoop(pace.loop)} loop · 30 fps`;
+    this.$('xlab').textContent = R.print ? `Export · ${R.w} × ${R.h} · 300 DPI print` : `Export · ${R.w} × ${R.h} loop`;
+    const pspec = this.$('pspec'), pbrd = this.$('pbrd');
+    if (pspec) pspec.setAttribute('aria-pressed', s.specimen ? 'true' : 'false');
+    if (pbrd) pbrd.setAttribute('aria-pressed', s.border ? 'true' : 'false');
     if (document.activeElement !== this.$('ptext')) this.$('ptext').value = s.text;
     const vidOk = this.canWebCodecs() || !!this.vmime;
     const vidExt = this.canWebCodecs() || (this.vmime && this.vmime.includes('mp4')) ? 'MP4' : 'WebM';
@@ -1266,6 +1304,7 @@ class Garden {
     this.state.loop = b.poster.loopSeconds;
     if (b.seed != null) this.state.seed = b.seed;
     this.notes = b.notes;
+    this.hoverNote = null; this.showNoteTip(null); this.renderNotes();
     if (this.state.mode !== 'type') this.setS({ mode: 'type' });
     if (b.text.trim()) { this.state.text = b.text; this.rebuildText(b.text); }
     this.afterColophonChange();
@@ -1369,6 +1408,172 @@ class Garden {
     el.querySelector('#bimp').addEventListener('click', () => { f.value = ''; f.click(); });
     f.addEventListener('change', () => { this.importBackupFile(f.files && f.files[0]); });
     this.renderHistory();
+  }
+
+  // ---------- Living herbarium: word ↔ blossom linking + pressed margin notes ----------
+  // which letter (or rose) is under the pointer: hovering a blossom lights its word, hovering a letter lights its blossoms
+  herbPick(now) {
+    this.hWord = null; this.hRose = null;
+    if (this.embed || this.frozen || this.replaying || this.state.mode !== 'type') return;
+    const rect = this.cv.getBoundingClientRect();
+    let px = this.mx, py = this.my;
+    if (this.hoverAt) { if (now > this.hoverAt.until) { this.hoverAt = null; return; } px = this.hoverAt.x; py = this.hoverAt.y; }
+    if (px == null || py == null) return;
+    px -= rect.left; py -= rect.top;
+    const S = this.Sd; if (!(S > 0)) return;
+    const L = this.flow ? this.flowView() : this.letters;
+    let hit = null, bestD = 1e9, hitRose = null;
+    for (const l of L) {
+      if (l.dead || l.ch === ' ' || l.ch === '\n' || l.x == null) continue;
+      const boxD = Math.max(Math.abs(px - l.x) - l.tw / 2 - 8, Math.abs(py - (l.y - 0.35 * S)) - 0.55 * S);
+      if (boxD < bestD) { bestD = boxD; hit = l; }
+      if (l.els === undefined) continue;
+      for (const e of (l.els || []).concat(l.endEls || [])) {
+        if (!e || e.t !== 'rose') continue;
+        const rx = l.x + e.x * S, ry = l.y + e.y * S, rr = e.R * S * 1.2 + 5, d = Math.hypot(px - rx, py - ry);
+        if (d <= rr && (!hitRose || d / rr < hitRose.q)) hitRose = { l, e, q: d / rr };
+      }
+    }
+    if (hitRose) hit = hitRose.l;
+    if (!hit || (bestD > 26 && !hitRose)) return;
+    if (hit.ws == null) return;
+    this.hWord = hit.ws;
+    this.hRose = hitRose ? hitRose.e : null;
+  }
+  drawHerbarium(g) {
+    if (this.hWord == null) return;
+    const S = this.Sd, st = this.style(), L = this.flow ? this.flowView() : this.letters;
+    g.save();
+    for (const l of L) {
+      if (l.dead || l.ch === ' ' || l.ch === '\n' || l.ws !== this.hWord || l.x == null) continue;
+      const w = Math.max(l.tw, S * 0.2) + S * 0.26, h = S * 1.02, x = l.x - w / 2, y = l.y - S * 0.82;
+      g.fillStyle = st.line; g.globalAlpha = 0.13;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, h, S * 0.2); else g.rect(x, y, w, h);
+      g.fill();
+      g.globalAlpha = 0.5;
+      g.fillRect(x + S * 0.1, y + h + S * 0.035, w - S * 0.2, Math.max(1, S * 0.03));
+    }
+    g.strokeStyle = st.line; g.lineWidth = Math.max(1, S * 0.022);
+    for (const l of L) {
+      if (l.dead || l.ch === ' ' || l.ch === '\n' || l.ws !== this.hWord || l.x == null || l.els === undefined) continue;
+      for (const e of (l.els || []).concat(l.endEls || [])) {
+        if (!e || e.t !== 'rose') continue;
+        g.globalAlpha = e === this.hRose ? 0.9 : 0.4;
+        g.beginPath(); g.arc(l.x + e.x * S, l.y + e.y * S, e.R * S * 1.22 + 4, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    g.restore();
+  }
+  buildNotePop() {
+    const el = this.$('notePop'); if (!el) return;
+    el.innerHTML = '<div class="ph"><span>Herbarium notes</span><button type="button" id="noteX" aria-label="Close herbarium notes">×</button></div>'
+      + '<div class="frow"><span>Show note dots</span><button class="sw" id="noteOn" type="button" role="switch" aria-checked="false" aria-label="Show note dots on the canvas"></button></div>'
+      + '<div class="flab" style="padding:2px 6px 6px">Pin a note to a line</div>'
+      + '<input class="fin" id="noteText" type="text" maxlength="280" placeholder="A place, a memory, a dedication" aria-label="Note text" style="font-size:13px;font-family:inherit;font-weight:400">'
+      + '<div style="display:flex;gap:8px;padding:0 4px 12px;align-items:center">'
+      + '<label class="flab" for="noteLine" style="padding:0">Line</label>'
+      + '<input id="noteLine" type="number" min="1" value="1" inputmode="numeric" aria-label="Line number" style="width:64px;background:#000;border:1px solid var(--tg-border,#2A2A2A);border-radius:8px;color:var(--tg-text,#EDEDED);padding:7px 8px;font:inherit;letter-spacing:inherit">'
+      + '<button class="mbtn" id="noteAdd" type="button">Pin note</button></div>'
+      + '<div class="flab" style="padding:2px 6px 6px">Pinned notes</div><div id="noteList"></div>';
+    el.querySelector('#noteX').addEventListener('click', () => this.closePops('trigger'));
+    const sw = el.querySelector('#noteOn');
+    sw.setAttribute('aria-checked', this.notesOn ? 'true' : 'false');
+    sw.addEventListener('click', () => {
+      this.notesOn = !this.notesOn;
+      sw.setAttribute('aria-checked', this.notesOn ? 'true' : 'false');
+      try { localStorage.setItem('rosemorie-notes-on', this.notesOn ? 'on' : 'off'); } catch (e) {}
+      this.renderNotes();
+    });
+    el.querySelector('#noteAdd').addEventListener('click', () => this.addNote());
+    el.querySelector('#noteText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); this.addNote(); } });
+    this.renderNotes();
+  }
+  addNote() {
+    const t = this.$('noteText'), ln = this.$('noteLine'); if (!t) return;
+    const text = String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+    if (!text) { this.toast('Write a note first'); return; }
+    const maxLine = Math.max(1, this.rows.length || 1);
+    const line = Math.max(1, Math.min(maxLine, Math.floor(Number(ln && ln.value) || 1)));
+    if (this.notes.length >= 200) { this.toast('This garden already holds plenty of notes'); return; }
+    this.notes.push({ text, line });
+    this.notesOn = true;
+    try { localStorage.setItem('rosemorie-notes-on', 'on'); } catch (e) {}
+    const sw = this.$('noteOn'); if (sw) sw.setAttribute('aria-checked', 'true');
+    t.value = '';
+    this.renderNotes();
+    this.toast('Note pinned to line ' + line);
+  }
+  removeNote(i) { this.notes.splice(i, 1); this.hoverNote = null; this.showNoteTip(null); this.renderNotes(); }
+  renderNotes() {
+    const box = this.$('noteList'); if (!box) return;
+    box.textContent = '';
+    if (!this.notes.length) { const e = document.createElement('div'); e.className = 'hempty'; e.textContent = 'No notes yet — pin a memory to a line.'; box.appendChild(e); return; }
+    this.notes.forEach((n, i) => {
+      const item = document.createElement('div'); item.className = 'hitem';
+      const meta = document.createElement('div'); meta.className = 'hmeta';
+      const lab = document.createElement('span'); lab.textContent = 'Line ' + (n.line || 1);
+      const acts = document.createElement('div'); acts.className = 'hacts';
+      const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove'; rm.setAttribute('aria-label', 'Remove note on line ' + (n.line || 1));
+      rm.addEventListener('click', () => this.removeNote(i));
+      acts.appendChild(rm); meta.appendChild(lab); meta.appendChild(acts);
+      const body = document.createElement('div'); body.className = 'hsnip'; body.style.cssText = 'white-space:normal;font-family:inherit;font-size:11px;font-weight:400;line-height:1.5;letter-spacing:.02em;color:var(--tg-muted,#8C8C8C)';
+      body.textContent = n.text;
+      item.appendChild(meta); item.appendChild(body); box.appendChild(item);
+    });
+  }
+  // screen position of a note's dot: at the end of its row, just above the baseline
+  notePos(n, S, sc) {
+    const rows = this.rows; if (!rows || !rows.length) return null;
+    const k = Math.max(0, Math.min(rows.length - 1, (n.line || 1) - 1)), row = rows[k];
+    if (!row || !row.length) return null;
+    let last = null;
+    for (let i = row.length - 1; i >= 0; i--) { const l = row[i]; if (l.ch !== ' ' && l.ch !== '\n') { last = l; break; } }
+    if (!last || last.tx == null) return null;
+    const x = Math.min(this.W - 18, last.tx + last.tw / 2 + S * 0.42);
+    const y = (this.flow ? last.ty - sc : (last.y != null ? last.y : last.ty)) - 0.42 * S;
+    if (y < -S || y > this.H + S) return null;
+    return { x, y };
+  }
+  notePick(now) {
+    this.hoverNote = null;
+    if (!this.notesOn || !this.notes.length) { this.showNoteTip(null); return; }
+    const rect = this.cv.getBoundingClientRect();
+    let px = this.mx, py = this.my;
+    if (this.hoverAt) { if (now > this.hoverAt.until) { this.hoverAt = null; this.showNoteTip(null); return; } px = this.hoverAt.x; py = this.hoverAt.y; }
+    if (px == null || py == null) { this.showNoteTip(null); return; }
+    px -= rect.left; py -= rect.top;
+    const S = this.Sd, sc = this.flow ? this.scroll : 0;
+    let best = null, bd = 24;
+    for (const n of this.notes) {
+      const p = this.notePos(n, S, sc); if (!p) continue;
+      const d = Math.hypot(px - p.x, py - p.y);
+      if (d < bd) { bd = d; best = { n, p }; }
+    }
+    this.hoverNote = best;
+    this.showNoteTip(best ? { text: best.n.text, x: best.p.x + rect.left, y: best.p.y + rect.top } : null);
+  }
+  drawNoteDots(g) {
+    if (!this.notesOn || !this.notes.length) return;
+    const S = this.Sd, sc = this.flow ? this.scroll : 0, st = this.style();
+    g.save();
+    for (const n of this.notes) {
+      const p = this.notePos(n, S, sc); if (!p) continue;
+      const hot = this.hoverNote && this.hoverNote.n === n, r = Math.max(2.6, S * 0.055);
+      g.globalAlpha = hot ? 0.95 : 0.62;
+      g.fillStyle = st.line;
+      g.beginPath(); g.arc(p.x, p.y, hot ? r * 1.35 : r, 0, Math.PI * 2); g.fill();
+      if (hot) { g.globalAlpha = 0.5; g.strokeStyle = st.line; g.lineWidth = Math.max(1, S * 0.018); g.beginPath(); g.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2); g.stroke(); }
+    }
+    g.restore();
+  }
+  showNoteTip(tip) {
+    const el = this.$('noteTip'); if (!el) return;
+    if (!tip) { if (!el.hidden) el.hidden = true; return; }
+    if (el.textContent !== tip.text) el.textContent = tip.text;
+    el.style.left = Math.max(8, Math.min(window.innerWidth - 252, tip.x - 16)) + 'px';
+    el.style.top = Math.max(8, tip.y - 58) + 'px';
+    el.hidden = false;
   }
 
   // ---------- butterfly ----------
@@ -2307,8 +2512,12 @@ class Garden {
       // a poster with every letter in bloom can be heavy to draw: skip display frames rather than stall the page.
       // the loop is time-based, so the motion itself is unchanged
       if (!this.state.busy && now - (this._pLast || 0) >= (this._pDur || 0) + 4) {
-        const t0 = performance.now();
-        this.posterDraw(this.pcv.getContext('2d'), now - (this.pt0 || 0));
+        const t0 = performance.now(), pg = this.pcv.getContext('2d'), P = this.P;
+        if (P && this.pcv.width && P.W) {
+          pg.save(); pg.setTransform(this.pcv.width / P.W, 0, 0, this.pcv.height / P.H, 0, 0);
+          this.posterDraw(pg, now - (this.pt0 || 0), true);
+          pg.restore();
+        } else this.posterDraw(pg, now - (this.pt0 || 0));
         this._pDur = performance.now() - t0; this._pLast = now;
       }
       return;
@@ -2455,6 +2664,9 @@ class Garden {
     if (still) st.dim = false;
     // soft bloom pulses sit behind the type, and live-only, so still exports stay clean and the serif stays razor-sharp
     if (caret === true) { this.bloomForLetters(now); this.drawPulses(g); }
+    // Herbarium inspection is live-only: still exports never contain highlights, notes or tooltips
+    if (caret === true) { this.herbPick(now); this.notePick(now); }
+    else { this.hWord = null; this.hRose = null; this.showNoteTip(null); }
     // flowing text is clipped to the readable band, so lines never bleed under the pills or toolbar
     const clip = this.flow;
     if (clip) { g.save(); g.beginPath(); const top = Math.max(0, this.bandTop - 8); g.rect(0, top, this.W, Math.max(1, this.bandTop + this.bandH - top)); g.clip(); }
@@ -2474,6 +2686,7 @@ class Garden {
       const a = still ? (this.replaying ? 0 : 1) : this.coloA;
       this.drawColophon(g, clip ? this.coloBase - this.scroll : this.coloBase, this.St, this.lh, this.coloCompact, a, this.W);
     }
+    if (caret === true) { this.drawHerbarium(g); this.drawNoteDots(g); }
     if (clip) g.restore();
     if (caret) this.atmos(g, B, now, st.C);
     if (caret === true) { // hidden in stills ('frozen' keeps petals + vignette but never the caret)
@@ -2774,6 +2987,16 @@ class Garden {
     }
     this.posterT = T;
     this.P = { letters: L, S: S * k, T, preset: pr.id, W, H, coloBase, rowBases };
+    // specimen label tally: words, wrapped lines and every rose that grew (clusters included)
+    let words = 0, blooms = 0, inWord = false;
+    for (const l of L) {
+      if (l.ch === ' ' || l.ch === '\n') { inWord = false; continue; }
+      if (!inWord) { words++; inWord = true; }
+      const all = (l.els || []).concat(l.endEls || []);
+      for (const e of all) if (e && e.t === 'rose') blooms++;
+    }
+    this.P.specimen = { words, lines: rows.length, blooms };
+    this.prepareSpecimenQR();
     this.pt0 = performance.now(); this._pDur = 0; this._pLast = 0;
   }
   posterFly(B, tt, P, C) {
@@ -2866,6 +3089,8 @@ class Garden {
       }
       if (ready) this.drawColophon(g, P.coloBase, P.S, 2.1 * P.S, true, ca, W);
     }
+    if (this.state.specimen) this.drawSpecimen(g, P, pc);
+    if (this.state.border) this.drawBorder(g, P);
     // soft closing fade back to the empty sheet so the loop seam is invisible
     if (P.preset === 'typed' && this._choreo) {
       const C = this._choreo;
@@ -2874,6 +3099,115 @@ class Garden {
       const vis = Math.max(0, Math.min(fin, fout));
       if (vis < 0.999) { g.save(); g.globalAlpha = 1 - vis; g.fillStyle = pc.bg; g.fillRect(0, 0, W, H); g.restore(); }
     }
+  }
+  // ---------- Specimen card, print border, print-ready PNG ----------
+  specimenUrl() {
+    const raw = this.state.text && this.state.text.trim() ? this.replayText(this.state.text) : this.sourceText().text;
+    const text = (raw || '').trim();
+    if (!text) return '';
+    let base = '';
+    try { base = new URL(this.replayBase(), location.href); } catch (e) { return ''; }
+    const path = base.pathname.endsWith('.html') ? base.pathname : '/';
+    return base.origin + path + '?text=' + encodeURIComponent(text) + '&style=' + encodeURIComponent(this.style().id);
+  }
+  // the QR library is imported only when a specimen card is actually shown
+  prepareSpecimenQR() {
+    const url = this.state.specimen ? this.specimenUrl() : '';
+    this._qr = null; this._qrFor = '';
+    if (!url) return;
+    // long poems produce links that make QR codes dense and slow to scan: hide the code instead of hurting scannability
+    if (url.length > 1200) { this._qrFor = 'long'; return; }
+    if (this._qrCache && this._qrCache[url]) { this._qr = this._qrCache[url]; this._qrFor = url; return; }
+    const seq = this._qrSeq = (this._qrSeq || 0) + 1;
+    import(this.vendorUrl('qrcode.mjs')).then(mod => {
+      if (seq !== this._qrSeq) return;
+      const q = (mod && mod.default) || mod;
+      if (typeof q !== 'function') { this._qrFor = 'error'; return; }
+      const qr = q(0, 'L'); qr.addData(url); qr.make();
+      const n = qr.getModuleCount(), quiet = 4, cell = 4, size = (n + quiet * 2) * cell;
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      const g = c.getContext('2d'); if (!g) { this._qrFor = 'error'; return; }
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, size, size);
+      g.fillStyle = '#000000';
+      for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (qr.isDark(r, col)) g.fillRect((col + quiet) * cell, (r + quiet) * cell, cell, cell);
+      (this._qrCache = this._qrCache || {})[url] = c;
+      this._qr = c; this._qrFor = url;
+    }).catch(() => { this._qrFor = 'error'; });
+  }
+  drawSpecimen(g, P, pc) {
+    const W = P.W, H = P.H, style = this.style(), sp = P.specimen || { words: 0, lines: 0, blooms: 0 };
+    g.save();
+    const m = W * 0.06, pad = Math.max(W * 0.012, 12);
+    const qrOn = !!(this._qr && this._qrFor && this._qrFor !== 'long' && this._qrFor !== 'error');
+    const qs = Math.min(H * 0.13, W * 0.12), blockH = Math.max(qs, W * 0.085);
+    const y1 = H - m, y0 = y1 - blockH, textX = m + pad * 0.2;
+    const titleSize = Math.max(12, W * 0.021), metaSize = Math.max(9, W * 0.0115), lead = metaSize * 1.8;
+    g.globalAlpha = 0.42; g.fillStyle = style.muted;
+    g.fillRect(m, y0 - pad * 0.7, W - m * 2, Math.max(1, W * 0.0012));
+    g.globalAlpha = 1;
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.font = `700 ${titleSize}px ${this.F}`; g.fillStyle = style.text;
+    g.fillText(style.name + ' · Specimen', textX, y0 + titleSize);
+    const counts = `${sp.words} ${sp.words === 1 ? 'word' : 'words'}  ·  ${sp.lines} ${sp.lines === 1 ? 'line' : 'lines'}  ·  ${sp.blooms} ${sp.blooms === 1 ? 'bloom' : 'blooms'}`;
+    const sign = [this.colophon.showColophon && this.colophon.authorName ? this.colophon.authorName : '', this.colophon.showDate ? this.dateText() : ''].filter(Boolean).join('  ·  ');
+    const maxTextW = W - m * 2 - (qrOn ? qs + pad * 1.6 : 0) - pad;
+    const fitFont = (line, y) => {
+      let sz = metaSize;
+      g.font = `500 ${sz}px "DM Mono", ui-monospace, monospace`;
+      while (sz > 6 && g.measureText(line).width > maxTextW) { sz -= 0.5; g.font = `500 ${sz}px "DM Mono", ui-monospace, monospace`; }
+      g.fillStyle = style.muted; g.fillText(line, textX, y);
+    };
+    fitFont(counts, y0 + titleSize + lead * 1.35);
+    if (sign) fitFont(sign, y0 + titleSize + lead * 2.45);
+    if (qrOn) {
+      const x = W - m - qs;
+      g.imageSmoothingEnabled = false;
+      g.drawImage(this._qr, x, y1 - qs, qs, qs);
+      g.imageSmoothingEnabled = true;
+    } else if (this._qrFor === 'long' || this._qrFor === 'error') {
+      // no QR: point at the portable formats instead
+      let sz = metaSize * 0.92;
+      g.font = `500 ${sz}px "DM Mono", ui-monospace, monospace`;
+      g.fillStyle = style.muted; g.textAlign = 'right';
+      g.fillText('share .rosememoire.json or Live HTML', W - m, y1 - metaSize * 0.4);
+      g.textAlign = 'left';
+    }
+    g.restore();
+  }
+  drawBorder(g, P) {
+    const W = P.W, H = P.H, style = this.style();
+    g.save();
+    g.strokeStyle = style.muted;
+    const m1 = Math.min(W, H) * 0.026, m2 = m1 + Math.max(3, W * 0.0032);
+    g.globalAlpha = 0.85; g.lineWidth = Math.max(1.4, W * 0.0016);
+    g.strokeRect(m1, m1, W - m1 * 2, H - m1 * 2);
+    g.globalAlpha = 0.6; g.lineWidth = Math.max(0.9, W * 0.0009);
+    g.strokeRect(m2, m2, W - m2 * 2, H - m2 * 2);
+    // faint dashed safe-margin guide
+    const gd = Math.min(W, H) * 0.06, dash = Math.max(4, W * 0.0045);
+    g.setLineDash([dash, dash]); g.globalAlpha = 0.16; g.lineWidth = Math.max(0.9, W * 0.0009);
+    g.strokeRect(gd, gd, W - gd * 2, H - gd * 2);
+    g.setLineDash([]);
+    g.restore();
+  }
+  // print-ready still of the sheet, clamped to browser canvas limits with honest DPI feedback
+  async exportPosterPNG() {
+    const P = this.P, R = this.ratio(); if (!P) return;
+    const MAXDIM = 16384, AREA = 64e6, long = Math.max(R.w, R.h);
+    let scale = Math.min(1, MAXDIM / long);
+    if (R.w * R.h * scale * scale > AREA) scale = Math.sqrt(AREA / (R.w * R.h));
+    const w = Math.max(1, Math.floor(R.w * scale)), h = Math.max(1, Math.floor(R.h * scale));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); if (!g) { this.toast('Could not build the poster image'); return; }
+    const t = (performance.now() - (this.pt0 || 0)) / 1000;
+    this.renderFrameAt(t, g, w, h);
+    this.emitExport('png', 'started');
+    const b = await new Promise(r => c.toBlob(r, 'image/png'));
+    if (!b) { this.emitExport('png', 'error', 'encode'); this.toast('Could not build the poster image'); return; }
+    this.dl(b, `${this.fname()}.png`);
+    this.emitExport('png', 'done');
+    if (scale < 0.999) this.toast(`Target exceeded browser canvas limits — saved at ${Math.round(300 * scale)} DPI (${w} × ${h})`, 4200);
+    else this.toast(`Saved ${w} × ${h}${R.print ? ' · 300 DPI' : ''}`, 2800);
   }
   // deterministic off-real-time frame: render the sheet at timeSec onto any 2D context at width x height
   renderFrameAt(timeSec, ctx, width, height) {
@@ -2994,16 +3328,19 @@ class Garden {
     const P = this.P, R = this.ratio(); if (!P) return;
     const fps = 30, N = Math.max(1, Math.round(this.posterPace(P.T).loop / 1000 * fps));
     if (!this.canWebCodecs() && !this.vmime) { this.setS({ status: 'Video export isn’t supported in this browser — use PNG frames.' }); return; }
+    // video stays within a 1920 px long side even when the sheet is a 300 DPI print size (even dimensions for H.264)
+    const cap = Math.min(1, 1920 / Math.max(R.w, R.h));
+    const V = cap < 1 ? { w: Math.max(2, Math.round(R.w * cap / 2) * 2), h: Math.max(2, Math.round(R.h * cap / 2) * 2) } : { w: R.w, h: R.h };
     this._vidCancel = false;
     this.emitExport('video', 'started');
     this.setS({ busy: true, status: `Rendering frame 1 / ${N}` });
     this.setVideoProg(1, N);
     let result = null, err = null;
     try {
-      if (this.canWebCodecs()) result = await this.videoWebCodecs(R, fps, N);
+      if (this.canWebCodecs()) result = await this.videoWebCodecs(V, fps, N);
       if (!result && !this._vidCancel) {
         // WebCodecs or its H.264 encoder is unavailable/failed: fall back to a real-time MediaRecorder capture
-        if (this.vmime) result = await this.videoRecorder(R, fps, N);
+        if (this.vmime) result = await this.videoRecorder(V, fps, N);
       }
       if (!result) throw new Error('unsupported');
     } catch (e) { err = e; }
